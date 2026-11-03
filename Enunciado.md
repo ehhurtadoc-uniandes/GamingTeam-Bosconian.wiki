@@ -1,3 +1,5 @@
+> 🏷️ **Identificadores:** `OBJ` objetivos · `OBJB` objetivos bono · `RF` requerimientos obligatorios · `RN` notas · `RB` requerimientos de bonificación · `ENT` entrega sumativa final. Los subniveles se numeran con punto (p. ej. `RF-05.1`).
+
 > 🎮 Proyecto en grupo · Introducción a desarrollo de videojuegos · Reproducción exacta de BOSCONIAN (versión Sharp X68000)
 
 ## Enunciado
@@ -8,25 +10,25 @@ Aplicar todos los conocimientos aprendidos durante las primeras cuatro semanas d
 
 Los objetivos que este proyecto aplicará son:
 
-- Aplicar la estructura básica del patrón gameloop en un proyecto de desarrollo de videojuego.
-- Aplicar las bases de la estructura de la arquitectura ECS (Entidad-Componente-Sistema) en un proyecto de desarrollo de videojuego.
-- Matemáticas en videojuegos.
-- Entender e implementar un sistema básico de colisión.
-- Reconocer y aplicar el patrón de diseño command, para el diseño de input de dispositivos y acciones.
-- Identificar el concepto de "Game feel" y su aplicación en los videojuegos.
-- Entender los conceptos básicos de texturas, sprites y animación 2D cuadro a cuadro, e implementar en un programa real.
-- Aplicar el patrón "State" y utilizarlo en un programa real con el uso de IA de varias entidades en un juego.
-- Entender los conceptos básicos de administración de recursos (assets) e implementar en un programa real, usando el patrón service locator.
-- Conocer los métodos de despliegue de videojuegos para diferentes plataformas, y aplicar métodos específicos de despliegue en el lenguaje Python para escritorio y web.
-- Reconocer el concepto de escena, y su manejo abstracto como patrón, y aplicar este conocimiento en un proyecto de juego real.
+- `OBJ-01` Aplicar la estructura básica del patrón gameloop en un proyecto de desarrollo de videojuego.
+- `OBJ-02` Aplicar las bases de la estructura de la arquitectura ECS (Entidad-Componente-Sistema) en un proyecto de desarrollo de videojuego.
+- `OBJ-03` Matemáticas en videojuegos.
+- `OBJ-04` Entender e implementar un sistema básico de colisión.
+- `OBJ-05` Reconocer y aplicar el patrón de diseño command, para el diseño de input de dispositivos y acciones.
+- `OBJ-06` Identificar el concepto de "Game feel" y su aplicación en los videojuegos.
+- `OBJ-07` Entender los conceptos básicos de texturas, sprites y animación 2D cuadro a cuadro, e implementar en un programa real.
+- `OBJ-08` Aplicar el patrón "State" y utilizarlo en un programa real con el uso de IA de varias entidades en un juego.
+- `OBJ-09` Entender los conceptos básicos de administración de recursos (assets) e implementar en un programa real, usando el patrón service locator.
+- `OBJ-10` Conocer los métodos de despliegue de videojuegos para diferentes plataformas, y aplicar métodos específicos de despliegue en el lenguaje Python para escritorio y web.
+- `OBJ-11` Reconocer el concepto de escena, y su manejo abstracto como patrón, y aplicar este conocimiento en un proyecto de juego real.
 
 ### ⭐ Objetivos bono
 
 Existen objetivos enseñados en las siguientes semanas que se considerarán un bono si se implementan:
 
-- Reconocer e identificar las diferencias entre motores de juegos y APIs o frameworks para juegos.
-- Reconocer las diferentes formas de clasificación de herramientas en videojuegos y su aplicación en la creación de uno.
-- Reconocer el concepto de IA de steering behaviours, su impacto en el concepto de emergencia, y aplicarlo en un juego.
+- `OBJB-01` Reconocer e identificar las diferencias entre motores de juegos y APIs o frameworks para juegos.
+- `OBJB-02` Reconocer las diferentes formas de clasificación de herramientas en videojuegos y su aplicación en la creación de uno.
+- `OBJB-03` Reconocer el concepto de IA de steering behaviours, su impacto en el concepto de emergencia, y aplicarlo en un juego.
 
 ## Producto o entregable
 
@@ -69,68 +71,68 @@ El proyecto va a pedir exactitud en los siguientes elementos, los cuales servir�
 
 > ⚠️ **Uso de la arquitectura ECS para el desarrollo del proyecto.** Si el proyecto no utiliza arquitectura ECS en su mayoría, no será aceptado, así cumpla los demás requisitos.
 
-- [ ] Escena intro + 10 niveles (con interfaz ronda) + instrucciones + créditos
-- [ ] Fondo de estrellas (color + parpadeo + movimiento)
-- [ ] Escenas de juego, victoria y derrota
-- [ ] Sistema de cámara + parallax estrellas
-- [ ] Sistema minimapa
-  - Rastrea bases, jugador y formaciones (bono)
-- [ ] Sistema "wraparound" de todas las entidades del mundo
-  - Ej.: si salen de un lado aparecen en el otro, en vertical y horizontal
-- [ ] Comportamiento del jugador + vidas
-  - Movimiento con aceleración
-  - Disparo simple (dos balas)
-  - Sistema de muerte (con varias explosiones) y vidas
-- [ ] Habilidad especial definida por el nivel
-  - Disparo especial (cuatro balas: tres al frente y una atrás)
-- [ ] Spawn y comportamiento de bases
-  - Seis torres + balas
-  - Núcleo normal y animado + enemigo E, dependiendo del nivel
-  - Posición horizontal o vertical, dependiendo del nivel
-- [ ] Spawn y persecución de enemigos
-  - Tipo I, P, E
-  - Persecución, muerte y explosión simple
-- [ ] Spawn de obstáculos
-  - Rocas
-  - Minas (animadas, explosiones letales)
-  - Rocas indestructibles
-- [ ] Sistema de colisión + hitbox
-  - Enemigos, balas enemigas y amigas, bases y obstáculos
-- [ ] Sonidos por eventos y cambio de música por nivel, menú, etc.
-- [ ] Sistema de puntaje y puntaje máximo (incluye vidas)
-- [ ] Sistema de alertas
-  - VERDE
-  - AMARILLA
-  - ROJA (causada por tiempo de espera)
-- [ ] Distribución a través del portal [itch.io](http://itch.io)
-  - Se recomienda que sea distribución web o distribución en Windows.
-  - Es poco común distribuir ejecutables de Mac OSX y no se recomienda hacerlo.
+- [ ] `RF-01` Escena intro + 10 niveles (con interfaz ronda) + instrucciones + créditos
+- [ ] `RF-02` Fondo de estrellas (color + parpadeo + movimiento)
+- [ ] `RF-03` Escenas de juego, victoria y derrota
+- [ ] `RF-04` Sistema de cámara + parallax estrellas
+- [ ] `RF-05` Sistema minimapa
+  - `RF-05.1` Rastrea bases, jugador y formaciones (bono)
+- [ ] `RF-06` Sistema "wraparound" de todas las entidades del mundo
+  - `RF-06.1` Ej.: si salen de un lado aparecen en el otro, en vertical y horizontal
+- [ ] `RF-07` Comportamiento del jugador + vidas
+  - `RF-07.1` Movimiento con aceleración
+  - `RF-07.2` Disparo simple (dos balas)
+  - `RF-07.3` Sistema de muerte (con varias explosiones) y vidas
+- [ ] `RF-08` Habilidad especial definida por el nivel
+  - `RF-08.1` Disparo especial (cuatro balas: tres al frente y una atrás)
+- [ ] `RF-09` Spawn y comportamiento de bases
+  - `RF-09.1` Seis torres + balas
+  - `RF-09.2` Núcleo normal y animado + enemigo E, dependiendo del nivel
+  - `RF-09.3` Posición horizontal o vertical, dependiendo del nivel
+- [ ] `RF-10` Spawn y persecución de enemigos
+  - `RF-10.1` Tipo I, P, E
+  - `RF-10.2` Persecución, muerte y explosión simple
+- [ ] `RF-11` Spawn de obstáculos
+  - `RF-11.1` Rocas
+  - `RF-11.2` Minas (animadas, explosiones letales)
+  - `RF-11.3` Rocas indestructibles
+- [ ] `RF-12` Sistema de colisión + hitbox
+  - `RF-12.1` Enemigos, balas enemigas y amigas, bases y obstáculos
+- [ ] `RF-13` Sonidos por eventos y cambio de música por nivel, menú, etc.
+- [ ] `RF-14` Sistema de puntaje y puntaje máximo (incluye vidas)
+- [ ] `RF-15` Sistema de alertas
+  - `RF-15.1` VERDE
+  - `RF-15.2` AMARILLA
+  - `RF-15.3` ROJA (causada por tiempo de espera)
+- [ ] `RF-16` Distribución a través del portal [itch.io](http://itch.io)
+  - `RF-16.1` Se recomienda que sea distribución web o distribución en Windows.
+  - `RF-16.2` Es poco común distribuir ejecutables de Mac OSX y no se recomienda hacerlo.
 
 ### Notas
 
-- Se permite el uso de código ya creado en las tareas previas.
-- Se ofrecerán recursos de licencia libre de imágenes, sonido y fuentes de texto para crear el juego.
-- Se permitirá crear sus propios assets de sonidos, imágenes, fuentes, etc., siempre y cuando respeten derechos de copyright y conserven el tamaño original del juego.
-- La resolución del juego es 256x208 TOTAL, o 256x256 px con bordes negros arriba y abajo de 24 px.
+- `RN-01` Se permite el uso de código ya creado en las tareas previas.
+- `RN-02` Se ofrecerán recursos de licencia libre de imágenes, sonido y fuentes de texto para crear el juego.
+- `RN-03` Se permitirá crear sus propios assets de sonidos, imágenes, fuentes, etc., siempre y cuando respeten derechos de copyright y conserven el tamaño original del juego.
+- `RN-04` La resolución del juego es 256x208 TOTAL, o 256x256 px con bordes negros arriba y abajo de 24 px.
 
 ### Requerimientos opcionales de bonificación (10% sobre la nota)
 
 Los siguientes requerimientos son de bonificación y pueden ser usados para obtener una nota sobre el 100%:
 
-- [ ] Intro animado antes del título
-- [ ] Modo "atractor"
-- [ ] "Cutscene" antes de comenzar el juego
-- [ ] Juego con control/gamepad/mando de juegos
-- [ ] Nivel "jefe" con enemigo jefe (diseñado por ustedes)
-  - Implica diseñar un enemigo "jefe" y un nivel especial para él (con música idealmente)
-- [ ] Segunda habilidad especial (diseñada por ustedes)
-  - La habilidad debe ser no letal
-- [ ] Enemigos y ataques en formación
-  - Esto incluye la alerta de formación y mostrar en minimapa
-- [ ] Enemigo ESPÍA + puntaje + alerta ROJA
-  - Esto implica alerta ROJA causada por no eliminar al espía
-- [ ] Escena de felicitación de puntaje máximo
-- [ ] Modo Editor
+- [ ] `RB-01` Intro animado antes del título
+- [ ] `RB-02` Modo "atractor"
+- [ ] `RB-03` "Cutscene" antes de comenzar el juego
+- [ ] `RB-04` Juego con control/gamepad/mando de juegos
+- [ ] `RB-05` Nivel "jefe" con enemigo jefe (diseñado por ustedes)
+  - `RB-05.1` Implica diseñar un enemigo "jefe" y un nivel especial para él (con música idealmente)
+- [ ] `RB-06` Segunda habilidad especial (diseñada por ustedes)
+  - `RB-06.1` La habilidad debe ser no letal
+- [ ] `RB-07` Enemigos y ataques en formación
+  - `RB-07.1` Esto incluye la alerta de formación y mostrar en minimapa
+- [ ] `RB-08` Enemigo ESPÍA + puntaje + alerta ROJA
+  - `RB-08.1` Esto implica alerta ROJA causada por no eliminar al espía
+- [ ] `RB-09` Escena de felicitación de puntaje máximo
+- [ ] `RB-10` Modo Editor
 
 A lo largo del proyecto también existen otros entregables, como documentos y código fuente.
 
@@ -211,44 +213,44 @@ Las primeras tres entregas formativas del proyecto no son obligatorias ni califi
 
 La última semana será una entrega sumativa calificable de todo el proyecto. Los elementos a entregar serán:
 
-### 1. Proyecto finalizado
+### `ENT-01` Proyecto finalizado
 
-- Ejecutable compilado, ya sea para web o para descarga en un portal web (GameJolt o [itch.io](http://itch.io)).
-- El juego se encuentra publicado, en el estado en que se encuentre, en un portal web de juegos: [itch.io](http://itch.io), GameJolt, Newgrounds o cualquier portal parecido.
-- Se publica una descripción del juego y un pantallazo del mismo.
-- Bonificaciones aplicadas si el juego contiene elementos de bonificación.
+- `ENT-01.1` Ejecutable compilado, ya sea para web o para descarga en un portal web (GameJolt o [itch.io](http://itch.io)).
+- `ENT-01.2` El juego se encuentra publicado, en el estado en que se encuentre, en un portal web de juegos: [itch.io](http://itch.io), GameJolt, Newgrounds o cualquier portal parecido.
+- `ENT-01.3` Se publica una descripción del juego y un pantallazo del mismo.
+- `ENT-01.4` Bonificaciones aplicadas si el juego contiene elementos de bonificación.
 
-### 2. Código fuente del proyecto final
+### `ENT-02` Código fuente del proyecto final
 
-- Enlace en GitHub con un tag final asociado a una descripción.
-- El código fuente refleja el funcionamiento de lo publicado.
-- Tiene un trabajo notorio y progresivo a lo largo de las semanas, según los registros en GitHub.
+- `ENT-02.1` Enlace en GitHub con un tag final asociado a una descripción.
+- `ENT-02.2` El código fuente refleja el funcionamiento de lo publicado.
+- `ENT-02.3` Tiene un trabajo notorio y progresivo a lo largo de las semanas, según los registros en GitHub.
 
-### 3. Documento de descripción de arquitectura y post-mortem grupal
+### `ENT-03` Documento de descripción de arquitectura y post-mortem grupal
 
-- Describe un resumen del proceso de desarrollo del proyecto, junto con una evolución del proceso de creación del juego por semana.
-- Contiene un análisis arquitectónico del juego (organización de clases, componentes y sistemas, y por qué se tomaron esas decisiones), con diagramas si es posible.
-- Análisis y opinión grupal de los patrones usados, en particular ECS, en la creación de juegos vs. otras aplicaciones.
-- ¿Qué salió bien? ¿Qué salió mal? ¿Qué se puede cambiar en el futuro?
+- `ENT-03.1` Describe un resumen del proceso de desarrollo del proyecto, junto con una evolución del proceso de creación del juego por semana.
+- `ENT-03.2` Contiene un análisis arquitectónico del juego (organización de clases, componentes y sistemas, y por qué se tomaron esas decisiones), con diagramas si es posible.
+- `ENT-03.3` Análisis y opinión grupal de los patrones usados, en particular ECS, en la creación de juegos vs. otras aplicaciones.
+- `ENT-03.4` ¿Qué salió bien? ¿Qué salió mal? ¿Qué se puede cambiar en el futuro?
 
-### 4. Documento post-mortem individual (ENTREGA INDIVIDUAL)
+### `ENT-04` Documento post-mortem individual (ENTREGA INDIVIDUAL)
 
-- Elaboración personal e individual de un documento post-mortem.
-- Descripción individual de lo que trabajó en su rol en el proyecto de manera específica.
-- Qué salió bien, mal y qué cambiarían para un nuevo proyecto a título personal.
-- Resumen de lo aprendido y análisis de lo aprendido en relación con la creación de videojuegos.
+- `ENT-04.1` Elaboración personal e individual de un documento post-mortem.
+- `ENT-04.2` Descripción individual de lo que trabajó en su rol en el proyecto de manera específica.
+- `ENT-04.3` Qué salió bien, mal y qué cambiarían para un nuevo proyecto a título personal.
+- `ENT-04.4` Resumen de lo aprendido y análisis de lo aprendido en relación con la creación de videojuegos.
 
-### 5. Presentación en vivo o preparada del proyecto final
+### `ENT-05` Presentación en vivo o preparada del proyecto final
 
 Un video explicando el resultado del proyecto. En esencia, un post-mortem en forma de presentación, que incluye:
 
-- Presentación del juego, equipo y roles.
-- Explicación de la arquitectura ECS:
-  - ¿Qué componentes y sistemas crearon y por qué?
-  - ¿Qué archivos de configuración usaron?
-  - ¿Qué paradigmas, además de ECS, utilizaron?
-- Explicación del trabajo de cada persona.
-- Pueden incluir un tráiler si lo desean, pero no es obligatorio.
+- `ENT-05.1` Presentación del juego, equipo y roles.
+- `ENT-05.2` Explicación de la arquitectura ECS:
+  - `ENT-05.2.1` ¿Qué componentes y sistemas crearon y por qué?
+  - `ENT-05.2.2` ¿Qué archivos de configuración usaron?
+  - `ENT-05.2.3` ¿Qué paradigmas, además de ECS, utilizaron?
+- `ENT-05.3` Explicación del trabajo de cada persona.
+- `ENT-05.4` Pueden incluir un tráiler si lo desean, pero no es obligatorio.
 
 ## Criterios de retroalimentación y evaluación
 
