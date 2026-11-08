@@ -1,0 +1,36 @@
+Registro semanal de qué se hizo y quién lo hizo (issue [#13](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/13)). Sirve como base para el resumen semana a semana del post-mortem y para el video.
+
+Cada integrante agrega sus avances en la semana correspondiente, con enlaces a issues y PRs.
+
+---
+
+## Semana 1 (2 al 8 de noviembre de 2026)
+
+**Objetivo de la semana:** base del motor (estructura, game loop, escenas, Service Locator, configuración JSON, input, cámara, wraparound), movimiento del jugador, fondo de estrellas, build web y prototipo de enemigo con steering.
+
+### Edwin Hurtado — Enemigos e IA
+
+- Organización del proyecto: issues del backlog con requisitos enlazados a la wiki, tablero con iteraciones por semana y páginas de Enunciado, Rúbricas, Lista de chequeo y Referencias.
+- README con descripción, integrantes e instrucciones de ejecución.
+- [#11](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/11) Prototipo de enemigo con steering (seek + wander), `LC-ENE-02`:
+  - Componente `CSteering`, sistema `system_steering`, prefab `create_enemy` y configuración en `enemies.json`.
+  - Persecución por el camino más corto en un mundo con wraparound (`wrapped_delta`).
+  - Pruebas unitarias en `tests/test_steering.py`.
+- Avance de [#18](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/18) (Semana 2): enemigos I, P y E con patrón State, en la rama `feature/18-enemigos-ipe`.
+- Preguntas abiertas para el equipo en `docs/preguntas-equipo-enemigos.md` (velocidad del jugador, tamaño del mundo, dificultad, orden de sistemas, borrado de entidades).
+
+### Valeria Martínez
+
+- _Pendiente por registrar._
+
+### Maria Catalina Villacris
+
+- _Pendiente por registrar._
+
+### Esteban Leal
+
+- _Pendiente por registrar._
+
+### Decisiones y bloqueos
+
+- _Pendiente por registrar._
