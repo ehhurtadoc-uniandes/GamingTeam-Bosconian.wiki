@@ -27,9 +27,12 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
 
 - _Pendiente por registrar._
 
-### Esteban Leal
+### Esteban Leal — Motor y escenas
 
-- _Pendiente por registrar._
+- [#1](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/1) Estructura del proyecto ([PR #58](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/58)):
+  - `requirements.txt`, `.gitignore`, carpeta `src/engine/` y esper 2.5 dentro del repo para la build web.
+  - Componentes compartidos `CTransform`, `CVelocity` y `CSurface`, y sistema `system_movement`.
+  - Con esto vuelven a correr las pruebas de steering.
 
 ### Decisiones y bloqueos
 
