@@ -45,6 +45,9 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
 - [#3](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/3) Service Locator ([PR #59](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/59)):
   - `ServiceLocator` con los servicios de imágenes, sonidos y fuentes, con caché.
   - Pruebas unitarias en `tests/test_services.py`.
+- [#4](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/4) Carga de configuración JSON, `LC-EG-06` ([PR #63](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/63)):
+  - `configs_service` en el Service Locator, con caché.
+  - `assets/cfg/window.json` con título, resolución 256x208, color de fondo y framerate.
 
 ### Decisiones y bloqueos
 

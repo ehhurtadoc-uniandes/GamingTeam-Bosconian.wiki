@@ -27,6 +27,18 @@
 | `ServiceLocator.images_service` | `get(path)`. Requiere que la ventana ya exista |
 | `ServiceLocator.sounds_service` | `get(path)` y `play(path)`. En web los sonidos deben ser `.ogg` |
 | `ServiceLocator.fonts_service` | `get(path, size)`. La caché es por ruta y tamaño |
+| `ServiceLocator.configs_service` | `get(path)`. Devuelve el contenido del JSON |
+
+## Configuración
+
+Los valores del juego viven en `assets/cfg/`, para ajustarlos sin tocar el código. Cada archivo se lee con `ServiceLocator.configs_service`, que lo abre en UTF-8 para conservar las tildes en Windows y lo guarda en caché para no repetir la lectura.
+
+Todos los que piden un archivo reciben el mismo `dict`, así que la configuración se lee y no se modifica. Si una entidad necesita cambiar un valor durante el juego, lo copia a su componente.
+
+| Archivo | Contenido |
+| --- | --- |
+| `window.json` | `title`, `size` (`w`, `h`), `bg_color` (`r`, `g`, `b`) y `framerate`. La resolución es 256x208 |
+| `enemies.json` | Tamaño, color y parámetros de steering de cada enemigo |
 
 ## Reglas
 
