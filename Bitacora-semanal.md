@@ -33,6 +33,9 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
   - `requirements.txt`, `.gitignore`, carpeta `src/engine/` y esper 2.5 dentro del repo para la build web.
   - Componentes compartidos `CTransform`, `CVelocity` y `CSurface`, y sistema `system_movement`.
   - Con esto vuelven a correr las pruebas de steering.
+- [#3](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/3) Service Locator ([PR #59](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/59)):
+  - `ServiceLocator` con los servicios de imágenes, sonidos y fuentes, con caché.
+  - Pruebas unitarias en `tests/test_services.py`.
 
 ### Decisiones y bloqueos
 

@@ -18,6 +18,16 @@
 - `CSurface(size, color)`: superficie para dibujar la entidad; `.surf` es la imagen y `.area` su rectángulo.
 - `system_movement(world, delta_time)`: único sistema que aplica la velocidad a la posición.
 
+## Service Locator
+
+`ServiceLocator` (`src/engine/service_locator.py`) da acceso a los recursos desde cualquier sistema o escena, sin pasarlos por parámetro. Cada recurso se carga del disco una sola vez y queda en caché, para no repetir esa carga durante el juego.
+
+| Servicio | Uso |
+| --- | --- |
+| `ServiceLocator.images_service` | `get(path)`. Requiere que la ventana ya exista |
+| `ServiceLocator.sounds_service` | `get(path)` y `play(path)`. En web los sonidos deben ser `.ogg` |
+| `ServiceLocator.fonts_service` | `get(path, size)`. La caché es por ruta y tamaño |
+
 ## Reglas
 
 - Los componentes solo guardan datos; la lógica va en los sistemas.
