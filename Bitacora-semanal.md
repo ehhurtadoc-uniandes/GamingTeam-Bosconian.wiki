@@ -19,9 +19,18 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
 - Avance de [#18](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/18) (Semana 2): enemigos I, P y E con patrón State, en la rama `feature/18-enemigos-ipe`.
 - Preguntas abiertas para el equipo en `docs/preguntas-equipo-enemigos.md` (velocidad del jugador, tamaño del mundo, dificultad, orden de sistemas, borrado de entidades).
 
-### Valeria Martínez
+### Valeria Martínez — Jugador y combate
 
-- _Pendiente por registrar._
+- [#9](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/9) Movimiento del jugador con aceleración y cambio de dirección, `LC-JUG-01` y `LC-JUG-02` (rama `feature/9-movimiento-direccion`):
+  - Componente `CPlayerMovement` (dirección, velocidad actual, velocidad máxima y aceleración) y tag `CTagPlayer`.
+  - Sistema `system_player_acceleration`: el jugador avanza solo y su velocidad sube de forma gradual hasta el máximo.
+  - Sistema `system_player_direction`: cambio de dirección en 8 direcciones a partir de un vector de entrada. Al cambiar de dirección se conserva la velocidad.
+  - Prefab `create_player` y configuración en `assets/cfg/player.json`.
+  - Pruebas unitarias en `tests/test_player_movement.py`.
+- Reutiliza `CTransform`, `CVelocity`, `CSurface` y `system_movement` del motor, sin duplicar lógica.
+- Pendiente (Semana 2 en adelante): disparo doble, disparo especial, habilidad por nivel, colisiones y hitboxes, explosiones y vidas.
+
+
 
 ### Maria Catalina Villacris
 
