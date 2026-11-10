@@ -7,3 +7,7 @@ Welcome to the GamingTeam-Bosconian wiki!
 - [[Lista de chequeo|Lista-de-chequeo]]
 - [[Referencias]]
 - [[Bitácora semanal|Bitacora-semanal]]
+
+## Diseño por área
+
+- [[Enemigos e IA|Enemigos-e-IA]]
