@@ -48,6 +48,14 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
 - [#4](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/4) Carga de configuración JSON, `LC-EG-06` ([PR #63](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/63)):
   - `configs_service` en el Service Locator, con caché.
   - `assets/cfg/window.json` con título, resolución 256x208, color de fondo y framerate.
+- [#2](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/2) Game loop y escenas, `OBJ-01` y `OBJ-11` ([PR #65](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/65)):
+  - `main.py` async para pygbag y `GameEngine` con delta fijo y cambio de escena diferido.
+  - Escena base `Scene` y `PlayScene`, que crea al jugador; sistema `system_rendering`.
+  - Pruebas unitarias en `tests/test_game_engine.py`.
+- [#5](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/5) Input con patrón Command, `OBJ-05` y `LC-JUG-02` ([PR #66](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/66)):
+  - `CInputCommand`, `system_input`, `create_input` y `assets/cfg/input.json`.
+  - Las escenas reciben las acciones en `do_action`; las flechas ya cambian la dirección del jugador.
+  - Pruebas unitarias en `tests/test_input.py`.
 
 ### Decisiones y bloqueos
 
