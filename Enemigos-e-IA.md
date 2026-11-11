@@ -78,7 +78,7 @@ Las funciones de cálculo son puras (no usan esper ni la pantalla) para probarla
 
 "Lejos" significa que se está alejando del jugador **y** su distancia supera `despawn_distance`. Como el mundo hace wraparound, un enemigo nunca sale de verdad, así que hace falta esta regla; `despawn_distance` debe ser menor que la mitad del mundo o nunca se cumple. Irse no es morir: no hay explosión ni puntos.
 
-El borrado es diferido (`world.delete_entity(entity)`). El motor tiene que limpiar las entidades muertas en cada frame (`world.process()` o `world._clear_dead_entities()`).
+El borrado es diferido (`world.delete_entity(entity)`). `Scene.simulate` limpia las entidades muertas después de cada `do_update`, así que no hace falta nada más.
 
 ### Orden de los sistemas
 
@@ -88,7 +88,7 @@ En cada frame:
 system_enemy_state → system_steering → system_movement → wraparound
 ```
 
-`system_enemy_state` va antes porque ajusta los pesos que usa `system_steering`.
+`system_enemy_state` va antes porque ajusta los pesos que usa `system_steering`. Este orden está en `PlayScene.do_update` (`src/scenes/play_scene.py`), que pasa la posición del jugador como `target` y `world_size=None` hasta que exista el wraparound (#7).
 
 ### `create_enemy(world, enemies_info, pos, enemy_type, wander_scale=1.0)`
 
