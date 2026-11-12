@@ -20,7 +20,7 @@
 - `CVelocity(vel)`: velocidad en px/s, separada de la posición para que otros sistemas (como el steering) la modifiquen sin mover la entidad.
 - `CSurface(size, color)`: superficie para dibujar la entidad; `.surf` es la imagen y `.area` su rectángulo.
 - `system_movement(world, delta_time)`: único sistema que aplica la velocidad a la posición.
-- `system_rendering(world, screen)`: dibuja las entidades con `CTransform` y `CSurface`. La cámara (#6) le agrega el offset.
+- `system_rendering(world, screen)`: dibuja las entidades con `CTransform` y `CSurface`: primero el mundo y encima la interfaz (`CTagUI`). La cámara (#6) le agrega el offset solo a las entidades sin `CTagUI`.
 
 ## Game loop y escenas
 
@@ -36,7 +36,7 @@ Cada escena hereda de `Scene` (`src/engine/scenes/scene.py`), tiene su propio `e
 | --- | --- |
 | `do_create()` | Al entrar a la escena: crear entidades |
 | `do_update(delta_time)` | En cada paso fijo: llamar a los sistemas |
-| `do_draw(screen)` | En cada frame. Por defecto llama a `system_rendering` |
+| `do_draw(screen)` | En cada frame. Por defecto llama a `system_text` y `system_rendering`; si se sobrescribe, llamar a `super().do_draw(screen)` |
 | `do_action(action)` | Cuando se presiona o suelta la tecla de un comando |
 | `do_process_events(event)` | Con cada evento de pygame que no sea de teclado |
 | `do_clean()` | Al salir de la escena, antes de vaciar su mundo |
@@ -60,6 +60,23 @@ def do_action(self, action: CInputCommand) -> None:
 | `PLAYER_SPECIAL` | `X` |
 | `PAUSE` | `P`, `Esc` |
 
+## Textos de interfaz
+
+Los textos (puntaje, vidas, mensajes, menús) se crean con `create_text` (`src/create/prefab_text.py`) y quedan como entidades con `CText`, `CSurface`, `CTransform` y `CTagUI`.
+
+- **Cambiar un texto**: basta con modificar `c_text.text` o `c_text.color`. `system_text` lo vuelve a dibujar solo cuando cambió, para no renderizar la fuente en cada frame.
+- **Alineación**: `anchor` es el punto de la pantalla donde se alinea el texto, según `TextAlignment.LEFT`, `CENTER` o `RIGHT`. Con `RIGHT`, el borde derecho queda fijo, así un puntaje no se corre al ganar dígitos.
+- **Interfaz contra mundo**: `CTagUI` marca lo que está en coordenadas de pantalla. Se dibuja encima del mundo y la cámara no lo mueve.
+- **Fuente**: Press Start 2P, sin antialiasing para que se vea nítida. La fuente, el tamaño y el color por defecto están en `interface.json`.
+
+```python
+interface = ServiceLocator.configs_service.get("assets/cfg/interface.json")
+font = ServiceLocator.fonts_service.get(interface["font"], interface["font_size"])
+score = create_text(self.ecs_world, "0", font, pygame.Color(255, 255, 255),
+                    pygame.Vector2(252, 4), TextAlignment.RIGHT)
+self.ecs_world.component_for_entity(score, CText).text = "1500"
+```
+
 ## Service Locator
 
 `ServiceLocator` (`src/engine/service_locator.py`) da acceso a los recursos desde cualquier sistema o escena, sin pasarlos por parámetro. Cada recurso se carga del disco una sola vez y queda en caché, para no repetir esa carga durante el juego.
@@ -81,6 +98,7 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 | --- | --- |
 | `window.json` | `title`, `size` (`w`, `h`), `bg_color` (`r`, `g`, `b`), `framerate` y `max_frame_time`. La resolución es 256x208 |
 | `input.json` | Cada acción con su lista de nombres de tecla de pygame |
+| `interface.json` | Fuente, tamaño y color por defecto de los textos de interfaz |
 | `player.json` | Tamaño, color y movimiento del jugador |
 | `enemies.json` | Tamaño, color y parámetros de steering de cada enemigo |
 

@@ -45,6 +45,17 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
 - [#3](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/3) Service Locator ([PR #59](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/59)):
   - `ServiceLocator` con los servicios de imágenes, sonidos y fuentes, con caché.
   - Pruebas unitarias en `tests/test_services.py`.
+
+### Decisiones y bloqueos
+
+- _Pendiente por registrar._
+
+---
+
+## Semana 2 (9 al 15 de noviembre de 2026)
+
+### Esteban Leal — Motor y escenas
+
 - [#4](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/4) Carga de configuración JSON, `LC-EG-06` ([PR #63](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/63)):
   - `configs_service` en el Service Locator, con caché.
   - `assets/cfg/window.json` con título, resolución 256x208, color de fondo y framerate.
@@ -52,11 +63,11 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
   - `main.py` async para pygbag y `GameEngine` con delta fijo y cambio de escena diferido.
   - Escena base `Scene` y `PlayScene`, que crea al jugador; sistema `system_rendering`.
   - Pruebas unitarias en `tests/test_game_engine.py`.
-- [#5](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/5) Input con patrón Command, `OBJ-05` y `LC-JUG-02` ([PR #66](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/66)):
+- [#5](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/5) Input con patrón Command, `OBJ-05` y `LC-JUG-02` ([PR #66](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/66), llevado a `main` con [PR #67](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/67)):
   - `CInputCommand`, `system_input`, `create_input` y `assets/cfg/input.json`.
   - Las escenas reciben las acciones en `do_action`; las flechas ya cambian la dirección del jugador.
   - Pruebas unitarias en `tests/test_input.py`.
-
-### Decisiones y bloqueos
-
-- _Pendiente por registrar._
+- [#12](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/12) Textos de interfaz con la fuente pixel, `RF-14` ([PR #71](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/71)):
+  - `CText`, `system_text`, `create_text` y `assets/cfg/interface.json`; los textos se vuelven a dibujar solo cuando cambian.
+  - Tag `CTagUI`: la interfaz se dibuja encima del mundo y la cámara no la mueve.
+  - Pruebas unitarias en `tests/test_text.py`.
