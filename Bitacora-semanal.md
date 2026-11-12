@@ -71,3 +71,8 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
   - `CText`, `system_text`, `create_text` y `assets/cfg/interface.json`; los textos se vuelven a dibujar solo cuando cambian.
   - Tag `CTagUI`: la interfaz se dibuja encima del mundo y la cámara no la mueve.
   - Pruebas unitarias en `tests/test_text.py`.
+- [#25](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/25) Puntaje 1UP y HI-SCORE, `LC-PUN-01/02/03` ([PR #72](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/72), depende de #71):
+  - `GameSession` guarda el puntaje y el HI-SCORE entre escenas y niveles.
+  - `add_score(session, points)` como única API de puntaje; HUD con `create_score_hud` y `system_score_hud`.
+  - `assets/cfg/score.json` con el HI-SCORE inicial (20.000) y el diseño del HUD.
+  - Pruebas unitarias en `tests/test_score.py`.

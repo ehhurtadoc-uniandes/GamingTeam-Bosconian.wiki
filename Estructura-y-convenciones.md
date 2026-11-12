@@ -77,6 +77,19 @@ score = create_text(self.ecs_world, "0", font, pygame.Color(255, 255, 255),
 self.ecs_world.component_for_entity(score, CText).text = "1500"
 ```
 
+## Puntaje
+
+El puntaje y el HI-SCORE viven en `GameSession` (`src/engine/game_session.py`), no en una entidad: cada escena vacía su mundo ECS al salir, y el puntaje debe sobrevivir al cambio de nivel y de escena. El engine crea una sola sesión y toda escena la tiene en `self.session`. `session.new_game()` reinicia el puntaje y conserva el HI-SCORE.
+
+- **Sumar puntos**: `add_score(session, points)` (`src/ecs/systems/s_score.py`) es la única API. Si el puntaje supera el HI-SCORE, este se actualiza al mismo tiempo.
+- **Valor de cada entidad**: va en el JSON de esa entidad, como `points` en `enemies.json`, y no en una tabla central. Así cada área ajusta sus valores sin tocar archivos ajenos.
+- **HUD**: `PlayScene` crea los textos 1UP y HI-SCORE con `create_score_hud`, y `system_score_hud` les copia los valores de la sesión. Nadie más necesita tocar el HUD.
+
+```python
+# En el sistema que detecta que el jugador destruyó algo; la escena le pasa self.session.
+add_score(session, c_tag.points)
+```
+
 ## Service Locator
 
 `ServiceLocator` (`src/engine/service_locator.py`) da acceso a los recursos desde cualquier sistema o escena, sin pasarlos por parámetro. Cada recurso se carga del disco una sola vez y queda en caché, para no repetir esa carga durante el juego.
@@ -99,6 +112,7 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 | `window.json` | `title`, `size` (`w`, `h`), `bg_color` (`r`, `g`, `b`), `framerate` y `max_frame_time`. La resolución es 256x208 |
 | `input.json` | Cada acción con su lista de nombres de tecla de pygame |
 | `interface.json` | Fuente, tamaño y color por defecto de los textos de interfaz |
+| `score.json` | HI-SCORE inicial y posición, alineación y color de los textos del HUD |
 | `player.json` | Tamaño, color y movimiento del jugador |
 | `enemies.json` | Tamaño, color y parámetros de steering de cada enemigo |
 
