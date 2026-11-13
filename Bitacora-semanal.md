@@ -34,7 +34,9 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
 
 ### Maria Catalina Villacris
 
-- _Pendiente por registrar._
+- #7 Wraparound del mundo: world.json, wrap.py compartido y system_wraparound.
+- #6 Cámara que sigue al jugador, con dibujo por capas y área visible configurable.
+- Fondo de estrellas con colores, parpadeo y parallax (stars.json, CStar, system_starfield).
 
 ### Esteban Leal — Motor y escenas
 
