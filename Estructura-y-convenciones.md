@@ -91,6 +91,23 @@ El puntaje y el HI-SCORE viven en `ServiceLocator.game_state_service` (`src/engi
 ServiceLocator.game_state_service.add_score(c_enemy.points)
 ```
 
+## Vidas
+
+Las vidas también viven en `ServiceLocator.game_state_service`, con los valores de la sección `lives` de `score.json`.
+
+- **Reserva**: `lives` son las vidas de reserva y arrancan en 3. Con 0, el jugador sigue jugando su última nave (`LC-VID-01`, "cero vidas se considera una vida"): son 4 naves en total.
+- **Morir**: `lose_life()` descuenta una vida y devuelve `False` si no quedaba reserva, es decir, si la partida terminó.
+- **Vidas extra**: `add_score` da una vida al cruzar 50.000, 100.000 y luego cada 100.000 puntos (`LC-VID-02`). Si un mismo puntaje cruza varios umbrales, da una vida por cada uno.
+- **HUD**: `system_lives_hud` dibuja hasta 4 íconos y, si hay más vidas, el total en número al lado (`LC-VID-03`).
+
+```python
+# Al morir el jugador (#17):
+if ServiceLocator.game_state_service.lose_life():
+    ...  # reaparecer
+else:
+    self.switch_scene("game_over")  # #37
+```
+
 ## Service Locator
 
 `ServiceLocator` (`src/engine/service_locator.py`) da acceso a los recursos desde cualquier sistema o escena, sin pasarlos por parámetro. Cada recurso se carga del disco una sola vez y queda en caché, para no repetir esa carga durante el juego.
@@ -103,7 +120,7 @@ ServiceLocator.game_state_service.add_score(c_enemy.points)
 | `ServiceLocator.configs_service` | `get(path)`. Devuelve el contenido del JSON |
 | `ServiceLocator.texts_service` | `get(font, text, color)`. Textos ya renderizados que se repiten, como las etiquetas de depuración. Los textos de interfaz que cambian usan `CText` |
 | `ServiceLocator.constants_service` | Rutas de los JSON (`window_config`, `score_config`, ...) y constantes que el código necesita, como `max_delta_time` |
-| `ServiceLocator.game_state_service` | Datos de la partida entre escenas: `score`, `hi_score`, `add_score(points)` y `new_game()` |
+| `ServiceLocator.game_state_service` | Datos de la partida entre escenas: `score`, `hi_score`, `lives`, `add_score(points)`, `lose_life()` y `new_game()` |
 
 Las rutas de los JSON se piden siempre a `constants_service`, por ejemplo `ServiceLocator.configs_service.get(ServiceLocator.constants_service.player_config)`, y no se escriben sueltas en cada archivo.
 
@@ -118,7 +135,7 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 | `window.json` | `title`, `size` (`w`, `h`), `bg_color` (`r`, `g`, `b`) y `framerate`. La resolución es 256x208 |
 | `input.json` | Cada acción con su lista de nombres de tecla de pygame |
 | `interface.json` | Fuente, tamaño y color por defecto de los textos de interfaz |
-| `score.json` | HI-SCORE inicial y posición, alineación y color de los textos del HUD |
+| `score.json` | HI-SCORE inicial, vidas iniciales, umbrales de vida extra y diseño del HUD de puntaje y vidas |
 | `player.json` | Tamaño, color y movimiento del jugador |
 | `enemies.json` | Tamaño, color y parámetros de steering de cada enemigo |
 

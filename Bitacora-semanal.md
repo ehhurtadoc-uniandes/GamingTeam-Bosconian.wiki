@@ -85,7 +85,12 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
   - Tag `CTagUI`: la interfaz se dibuja encima del mundo y la cámara no la mueve.
   - Pruebas unitarias en `tests/test_text.py`.
 - [#25](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/25) Puntaje 1UP y HI-SCORE, `LC-PUN-01/02/03` ([PR #72](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/72), depende de #71):
-  - `GameSession` guarda el puntaje y el HI-SCORE entre escenas y niveles.
-  - `add_score(session, points)` como única API de puntaje; HUD con `create_score_hud` y `system_score_hud`.
+  - Puntaje y HI-SCORE guardados entre escenas y niveles; con el ajuste de la semana 5 ([PR #75](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/75)) pasaron a `GameStateService` y la API quedó como `ServiceLocator.game_state_service.add_score(points)`.
+  - HUD con `create_score_hud` y `system_score_hud`.
   - `assets/cfg/score.json` con el HI-SCORE inicial (20.000) y el diseño del HUD.
   - Pruebas unitarias en `tests/test_score.py`.
+- Revisión y aprobación del [PR #75](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/75) (ajustes de la semana 5 en game loop, servicios y ECS) y actualización de *Estructura y convenciones*.
+- [#31](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/31) Vidas en el HUD y vidas extra, `LC-VID-02/03` ([PR #77](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/77)):
+  - Vidas de reserva en `GameStateService`: `lose_life()` para #17 y vidas extra a los 50.000, 100.000 y cada 100.000 puntos.
+  - HUD con hasta 4 íconos y el total en número si hay más (`system_lives_hud`).
+  - Pruebas unitarias en `tests/test_lives.py`.
