@@ -26,7 +26,8 @@
 
 `GameEngine` (`src/engine/game_engine.py`) corre en cada frame `_calculate_time → _process_events → _update → _draw → _handle_switch_scene`.
 
-- **Delta fijo**: la simulación avanza siempre en pasos de `1 / framerate`, así el juego se comporta igual en cualquier máquina. El tiempo real se acumula y se corren tantos pasos como quepan. Si un frame tarda más de `max_frame_time`, se recorta para que el juego no corra cientos de pasos seguidos tras una pausa.
+- **Framerate fijo y delta variable**: cada frame espera a completar `1 / framerate` y llama una vez a `simulate(delta_time)` con el tiempo real del frame. En escritorio se usa `clock.tick_busy_loop`, más exacto; en web, `clock.tick`, porque la espera activa congela la pestaña.
+- **Tope del delta**: el delta se acota a `max_delta_time` (1/30 s, en `ConstantsService`). Si la ventana se arrastra o la pestaña se suspende, el siguiente frame no salta de golpe y las balas no atraviesan a los enemigos. Por debajo de 30 FPS, el juego va en cámara lenta en vez de saltar.
 - **Escenas**: se guardan en un dict `{nombre: Scene}` dentro de `GameEngine`. `switch_scene(nombre)` solo anota el cambio; se aplica al final del frame, para no destruir el mundo de una escena a mitad de un update.
 - **Web**: `main.py` y `GameEngine.run` son `async` y hacen `await asyncio.sleep(0)` en cada frame; sin eso pygbag congela la pestaña.
 
@@ -35,7 +36,7 @@ Cada escena hereda de `Scene` (`src/engine/scenes/scene.py`), tiene su propio `e
 | Método | Cuándo se llama |
 | --- | --- |
 | `do_create()` | Al entrar a la escena: crear entidades |
-| `do_update(delta_time)` | En cada paso fijo: llamar a los sistemas |
+| `do_update(delta_time)` | En cada frame: llamar a los sistemas |
 | `do_draw(screen)` | En cada frame. Por defecto llama a `system_text` y `system_rendering`; si se sobrescribe, llamar a `super().do_draw(screen)` |
 | `do_action(action)` | Cuando se presiona o suelta la tecla de un comando |
 | `do_process_events(event)` | Con cada evento de pygame que no sea de teclado |
@@ -79,15 +80,15 @@ self.ecs_world.component_for_entity(score, CText).text = "1500"
 
 ## Puntaje
 
-El puntaje y el HI-SCORE viven en `GameSession` (`src/engine/game_session.py`), no en una entidad: cada escena vacía su mundo ECS al salir, y el puntaje debe sobrevivir al cambio de nivel y de escena. El engine crea una sola sesión y toda escena la tiene en `self.session`. `session.new_game()` reinicia el puntaje y conserva el HI-SCORE.
+El puntaje y el HI-SCORE viven en `ServiceLocator.game_state_service` (`src/engine/services/game_state_service.py`), no en una entidad: cada escena vacía su mundo ECS al salir, y el puntaje debe sobrevivir al cambio de nivel y de escena. `GameEngine` lo carga al iniciar con los valores de `score.json`. `new_game()` reinicia el puntaje y conserva el HI-SCORE.
 
-- **Sumar puntos**: `add_score(session, points)` (`src/ecs/systems/s_score.py`) es la única API. Si el puntaje supera el HI-SCORE, este se actualiza al mismo tiempo.
+- **Sumar puntos**: `ServiceLocator.game_state_service.add_score(points)` es la única API. Se puede llamar desde cualquier sistema, sin recibir nada por parámetro. Si el puntaje supera el HI-SCORE, este se actualiza al mismo tiempo.
 - **Valor de cada entidad**: va en el JSON de esa entidad, como `points` en `enemies.json`, y no en una tabla central. Así cada área ajusta sus valores sin tocar archivos ajenos.
-- **HUD**: `PlayScene` crea los textos 1UP y HI-SCORE con `create_score_hud`, y `system_score_hud` les copia los valores de la sesión. Nadie más necesita tocar el HUD.
+- **HUD**: `PlayScene` crea los textos 1UP y HI-SCORE con `create_score_hud`, y `system_score_hud` les copia los valores del servicio. Nadie más necesita tocar el HUD.
 
 ```python
-# En el sistema que detecta que el jugador destruyó algo; la escena le pasa self.session.
-add_score(session, c_tag.points)
+# En el sistema que detecta que el jugador destruyó algo:
+ServiceLocator.game_state_service.add_score(c_enemy.points)
 ```
 
 ## Service Locator
@@ -100,6 +101,11 @@ add_score(session, c_tag.points)
 | `ServiceLocator.sounds_service` | `get(path)` y `play(path)`. En web los sonidos deben ser `.ogg` |
 | `ServiceLocator.fonts_service` | `get(path, size)`. La caché es por ruta y tamaño |
 | `ServiceLocator.configs_service` | `get(path)`. Devuelve el contenido del JSON |
+| `ServiceLocator.texts_service` | `get(font, text, color)`. Textos ya renderizados que se repiten, como las etiquetas de depuración. Los textos de interfaz que cambian usan `CText` |
+| `ServiceLocator.constants_service` | Rutas de los JSON (`window_config`, `score_config`, ...) y constantes que el código necesita, como `max_delta_time` |
+| `ServiceLocator.game_state_service` | Datos de la partida entre escenas: `score`, `hi_score`, `add_score(points)` y `new_game()` |
+
+Las rutas de los JSON se piden siempre a `constants_service`, por ejemplo `ServiceLocator.configs_service.get(ServiceLocator.constants_service.player_config)`, y no se escriben sueltas en cada archivo.
 
 ## Configuración
 
@@ -109,7 +115,7 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 
 | Archivo | Contenido |
 | --- | --- |
-| `window.json` | `title`, `size` (`w`, `h`), `bg_color` (`r`, `g`, `b`), `framerate` y `max_frame_time`. La resolución es 256x208 |
+| `window.json` | `title`, `size` (`w`, `h`), `bg_color` (`r`, `g`, `b`) y `framerate`. La resolución es 256x208 |
 | `input.json` | Cada acción con su lista de nombres de tecla de pygame |
 | `interface.json` | Fuente, tamaño y color por defecto de los textos de interfaz |
 | `score.json` | HI-SCORE inicial y posición, alineación y color de los textos del HUD |
