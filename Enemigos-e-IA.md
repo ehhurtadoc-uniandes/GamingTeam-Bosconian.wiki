@@ -94,6 +94,50 @@ system_enemy_state → system_steering → system_movement → wraparound
 
 `src/create/prefab_enemy.py`. Crea la nave con `CTransform`, `CVelocity`, `CSurface`, `CSteering`, `CEnemyState` y `CTagEnemy`. Copia la configuración de los estados antes de escalar el desvío, para no modificar el `dict` cargado por `configs_service`. Mientras no haya sprites se dibuja como un cuadrado de color.
 
+## Spawner de enemigos (#28)
+
+Hace aparecer enemigos durante el nivel (`LC-ENE-01`). Salen al azar por cualquiera de los cuatro lados, justo fuera de lo que ve la cámara, para que entren a la pantalla en vez de aparecer de golpe. Cada nivel define su propio ritmo, así la dificultad sube de nivel en nivel.
+
+### `CEnemySpawner`
+
+Hay uno por nivel y sale del bloque `"spawner"` del JSON del nivel. Un nivel sin ese bloque no tiene spawner.
+
+| Campo | Significado |
+| --- | --- |
+| `interval` | Segundos entre apariciones |
+| `initial_delay` | Segundos antes de la primera (por defecto, `interval`) |
+| `max_alive` | Tope de enemigos vivos; si se llega, se espera al siguiente intervalo |
+| `weights` | Probabilidad relativa de cada tipo, p. ej. `{"I": 3, "P": 2, "E": 1}`. Peso 0 = no sale |
+| `wander_scale` | Cuánto se desvían los enemigos del nivel (`LC-ENE-02.1`); 1 es lo de `enemies.json` |
+| `active` | No sale del JSON. En `False` no aparecen enemigos (alerta VERDE, #29) |
+| `rate_multiplier` | No sale del JSON. 2.0 duplica el ritmo (alerta ROJA, #29) |
+
+Ejemplo, en `assets/cfg/levels/level_test.json`:
+
+```json
+"spawner": {
+  "initial_delay": 3.0,
+  "interval": 2.5,
+  "max_alive": 6,
+  "weights": { "I": 3, "P": 2, "E": 1 },
+  "wander_scale": 1.0
+}
+```
+
+`assets/cfg/spawner.json` guarda lo que es igual en todos los niveles: `offscreen_margin`, los píxeles fuera del borde de la vista donde aparece el enemigo.
+
+### `system_enemy_spawner(world, delta_time, camera, enemies_info, margin, rng=None)`
+
+- Descuenta `delta_time × rate_multiplier` y, al llegar a cero, crea un enemigo con `create_enemy` y vuelve a esperar `interval`.
+- Si ya hay `max_alive` enemigos vivos, ese intervalo no crea nada. Cuentan todos los `CTagEnemy`, también los que lance el núcleo (#27).
+- La posición se calcula respecto a la cámara y se ajusta con `wrap_position`, así funciona cerca de los bordes del mundo.
+- Va en `PlayScene.do_update` antes de `system_enemy_state`, para que el enemigo nuevo decida su estado en el mismo paso.
+- Las teclas 1, 2 y 3 del modo de depuración siguen creando enemigos a pedido, además de los del spawner.
+
+### Para el sistema de alertas (#29)
+
+El spawner ya tiene lo que necesitan las alertas: en VERDE se pone `active = False`; en AMARILLA, `active = True` con `rate_multiplier = 1`; en ROJA, `rate_multiplier = 2`.
+
 ## Configuración: `assets/cfg/enemies.json`
 
 Una entrada por tipo (`I`, `P`, `E`):
@@ -117,6 +161,7 @@ Valores actuales:
 ## Pruebas
 
 - `tests/test_steering.py`: funciones puras, límites de `max_speed` y `max_force`, giro progresivo, wraparound, wander con semilla y giro con rapidez constante.
+- `tests/test_enemy_spawner.py`: elección de tipo por peso, posición fuera de la vista (también cerca de los bordes del mundo), retraso inicial, intervalo, tope de vivos, `active`, `rate_multiplier`, `wander_scale`, errores de configuración y que el nivel de prueba haga aparecer enemigos.
 - `tests/test_enemy_state.py`: transiciones de cada tipo, pesos al cambiar de estado, borrado por distancia y por tiempo (también cruzando el borde), huida, `wander_scale` sin modificar la configuración cargada, y que las velocidades superen la del jugador.
 
 ```

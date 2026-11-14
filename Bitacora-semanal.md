@@ -56,6 +56,17 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
 
 ## Semana 2 (9 al 15 de noviembre de 2026)
 
+### Edwin Hurtado — Enemigos e IA
+
+- [#18](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/18) Enemigos I, P y E conectados a la escena de juego, con modo de depuración (teclas 1, 2 y 3) ([PR #64](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/64)).
+- [#19](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/19) Bases con seis torretas y núcleo desde el JSON del nivel ([PR #69](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/69)).
+- [#20](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/20) Torretas que se abren y disparan al jugador cercano ([PR #70](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/70)).
+- [#28](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/28) Spawner de enemigos por nivel, `LC-ENE-01`: `CEnemySpawner`, `system_enemy_spawner`, bloque `"spawner"` en el JSON del nivel y `assets/cfg/spawner.json`. Deja listos `active` y `rate_multiplier` para las alertas (#29). Pruebas en `tests/test_enemy_spawner.py`.
+- Apoyo a otras áreas:
+  - Publicación en itch.io con GitHub Actions y arreglo de la versión web ([PR #62](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/62), [PR #68](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/68)).
+  - Revisión y correcciones en los PRs de textos y puntaje de Esteban ([PR #71](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/71), [PR #72](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/72)).
+  - Input llevado a `main` ([PR #67](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/67)) y correcciones del movimiento llevadas a `main` ([PR #74](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/74)), que habían quedado en ramas ya fusionadas.
+
 ### Esteban Leal — Motor y escenas
 
 - [#4](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/4) Carga de configuración JSON, `LC-EG-06` ([PR #63](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/63)):
