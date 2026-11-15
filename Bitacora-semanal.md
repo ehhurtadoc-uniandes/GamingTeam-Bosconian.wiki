@@ -94,3 +94,9 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
   - Vidas de reserva en `GameStateService`: `lose_life()` para #17 y vidas extra a los 50.000, 100.000 y cada 100.000 puntos.
   - HUD con hasta 4 íconos y el total en número si hay más (`system_lives_hud`).
   - Pruebas unitarias en `tests/test_lives.py`.
+- Revisión, resolución del conflicto con #77 y merge del [PR #76](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/76) de Edwin (spawner de enemigos).
+- [#35](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/35) Pausa del juego, `LC-ESC-04.3` ([PR #78](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/78)):
+  - Estado `PlayState` (`PLAYING`/`PAUSED`) en `PlayScene`; en pausa solo parpadean las estrellas.
+  - `CTagHidden`, `CTagHideOnPause` y `system_pause_visibility`: se esconden el mundo y el minimapa, quedan las estrellas y el HUD.
+  - Texto "JUEGO PAUSADO" en `assets/cfg/pause.json`. Pruebas en `tests/test_pause.py`.
+  - Pendiente: acceso al menú de opciones (`LC-ESC-04.3.5`), que llega con la escena de título (#33).

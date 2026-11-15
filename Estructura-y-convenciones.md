@@ -108,6 +108,18 @@ else:
     self.switch_scene("game_over")  # #37
 ```
 
+## Pausa
+
+La escena de juego tiene un estado `PlayState` (patrón State): `PLAYING` o `PAUSED`. **P** o **Escape** (acción `PAUSE`) cambian de uno a otro (`LC-ESC-04.3`).
+
+- **Qué se congela**: en `PAUSED`, `PlayScene.do_update` solo llama a `system_star_blink`. Nada se mueve, las torretas no disparan y el spawner no crea enemigos. Las estrellas brillan quietas.
+- **Qué se esconde**: `system_pause_visibility` agrega `CTagHidden` a todo lo del mundo (jugador, enemigos, bases, balas), y `system_rendering` no dibuja lo que tiene ese tag. El fondo (`CTagBackground`) y la interfaz (`CTagUI`) se quedan, salvo la interfaz con `CTagHideOnPause`, como el minimapa.
+- **Por qué con un tag**: las entidades no se borran, así que al reanudar todo sigue exactamente donde estaba, sin guardar ni reconstruir nada.
+- **Texto**: "JUEGO PAUSADO" sale de `assets/cfg/pause.json` y se crea con `create_hud_text`.
+- **Input en pausa**: solo cuentan `PAUSE` y las flechas. Las flechas se registran para que, al reanudar, la nave salga en la dirección que se mantiene presionada.
+
+Si algo debe seguir funcionando en pausa, se llama en la rama `PAUSED` de `PlayScene.do_update`. Si un elemento de interfaz debe desaparecer en pausa, se le agrega `CTagHideOnPause`.
+
 ## Service Locator
 
 `ServiceLocator` (`src/engine/service_locator.py`) da acceso a los recursos desde cualquier sistema o escena, sin pasarlos por parámetro. Cada recurso se carga del disco una sola vez y queda en caché, para no repetir esa carga durante el juego.
@@ -138,6 +150,7 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 | `score.json` | HI-SCORE inicial, vidas iniciales, umbrales de vida extra y diseño del HUD de puntaje y vidas |
 | `player.json` | Tamaño, color y movimiento del jugador |
 | `enemies.json` | Tamaño, color y parámetros de steering de cada enemigo |
+| `pause.json` | Texto "JUEGO PAUSADO" de la pausa: posición, alineación y color |
 
 ## Reglas
 
