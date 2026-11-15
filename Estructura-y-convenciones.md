@@ -44,6 +44,28 @@ Cada escena hereda de `Scene` (`src/engine/scenes/scene.py`), tiene su propio `e
 
 Como no usamos `world.process()`, la escena llama a `_clear_dead_entities()` después de cada update. Cualquier sistema puede borrar entidades con `world.delete_entity(e)`.
 
+### Escenas registradas
+
+| Nombre | Clase | Qué es |
+| --- | --- | --- |
+| `title` | `TitleScene` | Escena inicial: menú para jugar, elegir la ronda, instrucciones y créditos |
+| `instructions` | `TextScene` con `instructions.json` | Controles y objetivo; vuelve al título |
+| `credits` | `TextScene` con `credits.json` | Integrantes del equipo; vuelve al título |
+| `play` | `PlayScene` | El juego; usa la ronda de `game_state_service.level_index` |
+
+## Menús
+
+Las escenas fuera del juego heredan de `MenuScene` (`src/scenes/menu_scene.py`). Esta crea las estrellas, que en los menús caen de arriba hacia abajo (`system_starfield_fall`, `LC-EST-04`), y los textos `title`, `subtitle` y `hint` de su JSON. Cada escena agrega lo suyo en `do_create_menu`.
+
+- **Menú de opciones**: `create_menu(world, menu_info, values)` crea una entidad `CMenu` (opción elegida y colores) y un texto con `CMenuItem` por opción. `system_menu_highlight` pinta la elegida con `selected_color`.
+- **Acciones**: cada opción del JSON trae `action` (por ejemplo `PLAY` o `CREDITS`). La escena lee `selected_action(world)` y decide qué hacer. Así el texto se cambia en el JSON sin tocar el código.
+- **Valores en el texto**: una opción puede tener campos como `"< RONDA {level} >"`. `update_menu_values(world, {"level": 2})` los vuelve a llenar.
+- **Comandos**: `MENU_UP`/`MENU_DOWN` mueven la selección (da la vuelta), `MENU_LEFT`/`MENU_RIGHT` cambian un valor, `MENU_ACCEPT` (Z, Enter, Espacio) acepta y `MENU_BACK` (Esc, X) vuelve.
+- **Pantallas de texto**: `TextScene` muestra las líneas de `lines` en su JSON. Para otra pantalla igual basta con un JSON nuevo y registrar `TextScene(self, ruta)` en `GameEngine`.
+- **Tildes**: la fuente pixel no tiene mayúsculas con tilde, así que los textos de interfaz van sin ellas.
+
+El mismo `CMenu` sirve para el menú de la pausa y para continuar en la derrota (#37).
+
 ## Input (patrón Command)
 
 `system_input` (`src/ecs/systems/s_input.py`) es el único sistema que conoce las teclas. Cada escena crea al iniciar un `CInputCommand(name, key)` por cada tecla de `input.json`; cuando la tecla se presiona o se suelta, la escena recibe `do_action(action)` con `action.phase` en `START` o `END`. Así cada área atiende acciones por nombre sin saber qué tecla las produce, y cambiar una tecla solo requiere editar el JSON.
@@ -115,7 +137,7 @@ La escena de juego tiene un estado `PlayState` (patrón State): `PLAYING` o `PAU
 - **Qué se congela**: en `PAUSED`, `PlayScene.do_update` solo llama a `system_star_blink`. Nada se mueve, las torretas no disparan y el spawner no crea enemigos. Las estrellas brillan quietas.
 - **Qué se esconde**: `system_pause_visibility` agrega `CTagHidden` a todo lo del mundo (jugador, enemigos, bases, balas), y `system_rendering` no dibuja lo que tiene ese tag. El fondo (`CTagBackground`) y la interfaz (`CTagUI`) se quedan, salvo la interfaz con `CTagHideOnPause`, como el minimapa.
 - **Por qué con un tag**: las entidades no se borran, así que al reanudar todo sigue exactamente donde estaba, sin guardar ni reconstruir nada.
-- **Texto**: "JUEGO PAUSADO" sale de `assets/cfg/pause.json` y se crea con `create_hud_text`.
+- **Texto**: "JUEGO PAUSADO" sale de `assets/cfg/pause.json` y se crea con `create_interface_text` (`prefab_text.py`).
 - **Input en pausa**: solo cuentan `PAUSE` y las flechas. Las flechas se registran para que, al reanudar, la nave salga en la dirección que se mantiene presionada.
 
 Si algo debe seguir funcionando en pausa, se llama en la rama `PAUSED` de `PlayScene.do_update`. Si un elemento de interfaz debe desaparecer en pausa, se le agrega `CTagHideOnPause`.
@@ -151,6 +173,8 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 | `player.json` | Tamaño, color y movimiento del jugador |
 | `enemies.json` | Tamaño, color y parámetros de steering de cada enemigo |
 | `pause.json` | Texto "JUEGO PAUSADO" de la pausa: posición, alineación y color |
+| `title.json` | Textos y menú de la escena de título: opciones con su `action`, colores y posición |
+| `instructions.json`, `credits.json` | Título, líneas de texto y ayuda de cada pantalla de texto |
 
 ## Reglas
 

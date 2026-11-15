@@ -100,3 +100,8 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
   - `CTagHidden`, `CTagHideOnPause` y `system_pause_visibility`: se esconden el mundo y el minimapa, quedan las estrellas y el HUD.
   - Texto "JUEGO PAUSADO" en `assets/cfg/pause.json`. Pruebas en `tests/test_pause.py`.
   - Pendiente: acceso al menú de opciones (`LC-ESC-04.3.5`), que llega con la escena de título (#33).
+- [#33](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/33) Escena de título, instrucciones y créditos, `LC-ESC-02` y `RF-01` ([PR #79](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/79), después de #78):
+  - El juego arranca en el título: jugar, elegir la ronda, instrucciones y créditos.
+  - `MenuScene`, `TitleScene` y `TextScene`; menú reutilizable con `CMenu`, `CMenuItem` y `system_menu_highlight`.
+  - Estrellas que caen en los menús (`LC-EST-04`) y ronda elegida en `GameStateService.level_index`.
+  - Pruebas en `tests/test_menu.py`.
