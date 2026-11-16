@@ -69,14 +69,17 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
 
 ### Valeria Martínez — Jugador y combate
 
-- [#15](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/15) Colisiones AABB con componente HitBox, `LC-COL-01` y `LC-COL-02` ([PR #81](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/81)):
-  - `CHitBox` y `CollisionLayer`: la hitbox es un rectángulo aparte del sprite, con tamaño, offset y capa.
-  - `system_collision`: recibe pares de capas y devuelve las parejas de entidades que se solapan, también cruzando los bordes del mundo. Solo detecta; cada área decide la reacción.
-  - `add_hitbox` y sección `hitbox` opcional en `player.json`, `enemies.json` y `base.json`. Jugador, enemigos, balas y piezas de la base ya tienen hitbox.
-  - `system_enemy_bullet_collision` pasó a usar `system_collision`.
-  - Tecla `H` en modo de depuración para dibujar las hitbox (`system_debug_hitboxes`).
-  - Pruebas en `tests/test_collision.py`. Diseño documentado en [Jugador y combate](Jugador-y-combate).
-  - Pendiente: las reacciones (muerte, explosiones, rebote, puntaje) y el prefab de obstáculos, que usa la capa `OBSTACLE`.
+- [#14] Disparo doble del jugador (adelante y atrás) con Z, LC-JUG-03 y LC-JUG-05 (PR #80): CPlayerWeapon, CTagPlayerBullet, system_player_fire, system_player_weapon_cooldown, prefab create_player_bullet y bloque "weapon" en player.json. Las balas se borran al salir del área de juego. Pruebas en tests/test_player_fire.py.
+-[#15] Colisiones AABB con componente HitBox separado del sprite, LC-COL-01 y LC-COL-02 (PR #__): CHitBox, CollisionLayer, system_collision con wraparound, add_hitbox en los prefabs de jugador, enemigos, balas y bases, y bloques "hitbox" en los JSON. Tecla H en modo debug para dibujarlas. Pruebas en tests/test_collision.py.
+-[#16] Explosiones simples, múltiples del jugador y con velocidad heredada, LC-COL-05 y LC-COL-06 (PR #__): CAnimation, CExplosionBurst, system_animation, system_explosion_burst, destroy_with_explosion y assets/cfg/explosions.json. Sistema único que usan las demás áreas. Tecla K en modo debug. Pruebas en tests/test_explosion.py.
+-[#17] Muerte del jugador, vidas y reaparición, LC-VID-01 (PR #__): CPlayerDead, CPlayerInvulnerable, system_player_death, system_player_respawn, system_player_invulnerability y bloque "respawn" en player.json. Sin vidas pasa a una escena de derrota provisional (assets/cfg/defeat.json). Tecla L en modo debug. Pruebas en tests/test_player_death.py.
+-[#22] Rebote de enemigos entre sí y contra bases, LC-COL-03 y LC-COL-04 (PR #__): system_enemy_bounce, contact_normal y reflect. El choque de enemigos y balas enemigas con el jugador, donde mueren ambos, quedó resuelto en #17. Pruebas en tests/test_enemy_bounce.py.
+Sprite del jugador con 8 orientaciones, sin issue propio (PR #__): assets/img/player.png recortado de la hoja de sprites del curso, CDirectionalSprite, system_player_sprite. Pruebas en tests/test_player_sprite.py.
+
+Pendiente:
+Disparo especial de tres balas y habilidad especial por nivel (LC-JUG-04 y LC-HAB).
+Sprites de las balas y de las explosiones.
+Afinar con el juego original los tiempos de reaparición, la invulnerabilidad y la velocidad de nave y balas.
 
 ### Esteban Leal — Motor y escenas
 
