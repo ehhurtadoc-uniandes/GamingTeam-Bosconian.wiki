@@ -169,3 +169,33 @@ El jugador oculto usa `CTagHidden`, que ya existía y `system_rendering` respeta
 - **Se espera el retraso antes de la derrota** para que se vean las explosiones.
 - **La escena de derrota es provisional.** Existe para que el flujo funcione; la completa corresponde a Motor y escenas.
 - **El cuerpo de la base no mata al jugador** porque LC-COL-04 solo habla de enemigos y balas enemigas.
+
+# Rebote de enemigos y choques con el jugador (LC-COL-03, LC-COL-04)
+
+Los enemigos rebotan entre sí y contra las bases. Si un enemigo o una bala enemiga choca con el jugador, mueren ambos.
+
+## Sistemas y funciones (`src/ecs/systems/s_enemy_bounce.py`)
+
+| Nombre | Qué hace |
+| --- | --- |
+| `system_enemy_bounce` | Pide a `system_collision` los pares enemigo-enemigo y enemigo-base, y resuelve cada choque: separa a las entidades y refleja la velocidad. |
+| `contact_normal` | Dada la posición y el tamaño de dos hitbox, devuelve la dirección del choque (eje de menor solape) y cuánto se solapan. Considera el wraparound. |
+| `reflect` | Refleja una velocidad respecto de una dirección, solo si se acerca al obstáculo. Conserva la rapidez. |
+
+No agrega componentes: usa `CHitBox`, `CTransform` y `CVelocity`. Los choques con el jugador (LC-COL-04) los resuelve `system_player_death` (ver la página de muerte del jugador).
+
+## Configuración
+
+Ninguna nueva. Usa las `hitbox` de enemigos y bases ya definidas en `enemies.json` y `base.json`, y las capas `ENEMY` y `BASE`.
+
+## Por qué se diseñó así
+
+- **Sin componentes nuevos.** El rebote usa solo lo que ya tienen los enemigos y las bases: posición, velocidad y hitbox. La capa de colisión decide quién rebota con quién.
+- **Eje de menor solape.** Es la forma simple de elegir por qué lado chocan dos rectángulos, sin calcular ángulos ni normales complejas.
+- **Se refleja solo si se acercan.** Si ya se alejan, no se vuelve a invertir su velocidad. Así dos enemigos pegados no oscilan entre un frame y otro.
+- **La rapidez se conserva.** El rebote solo cambia el rumbo, igual que el steering de velocidad constante de los enemigos.
+- **La base no se mueve.** El enemigo recibe todo el desplazamiento; entre enemigos se reparte a partes iguales.
+- **Rebotar no destruye.** Solo choques con el jugador y con balas matan; por eso el rebote no explota.
+- **Corre entre el movimiento y el wraparound** para resolver el choque con las posiciones ya actualizadas.
+- **Límite conocido.** Con varios enemigos convergiendo a la vez puede quedar un solape pequeño un par de frames, aunque nunca se atraviesan.
+- **El rebote es momentáneo.** El steering de los enemigos vuelve a girarlos hacia el jugador, a la tasa que define `max_force`.
