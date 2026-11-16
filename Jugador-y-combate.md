@@ -75,3 +75,48 @@ Las secciones `hitbox` son opcionales:
 - **Valores provisionales.** Los tamaños de hitbox cambiarán cuando estén los sprites.
 - **Pendiente.** La capa `OBSTACLE` ya existe, pero aún no hay prefab de obstáculos.
 
+# Explosiones (LC-COL-05, LC-COL-06)
+
+Sistema único de explosiones animadas para todo el juego. Las demás áreas (enemigos, bases, obstáculos, minas) lo usan, no crean el suyo. Toda explosión hereda la velocidad de lo que explotó (LC-COL-06) y la del jugador son varias (LC-COL-05).
+
+## Componentes
+
+| Componente | Archivo | Qué guarda |
+| --- | --- | --- |
+| `CAnimation` | `src/ecs/components/c_animation.py` | Lista de cuadros, duración de cada cuadro y tiempo transcurrido. |
+| `CExplosionBurst` | `src/ecs/components/c_explosion_burst.py` | Las explosiones pendientes de una ráfaga (retraso y posición) y el tiempo transcurrido. |
+
+Una explosión también lleva `CTransform`, `CVelocity`, `CSurface` y `CLifetime`, que ya existían.
+
+## Sistemas
+
+| Sistema | Archivo | Qué hace |
+| --- | --- | --- |
+| `system_animation` | `src/ecs/systems/s_animation.py` | Avanza los cuadros de toda entidad con `CAnimation` y actualiza su `CSurface`. Se queda en el último cuadro. |
+| `system_explosion_burst` | `src/ecs/systems/s_explosion_burst.py` | Crea las explosiones de una ráfaga cuando les llega su turno y borra la ráfaga al terminar. |
+
+## Funciones para las demás áreas (`src/create/prefab_explosion.py`)
+
+| Función | Qué hace |
+| --- | --- |
+| `destroy_with_explosion(world, entity)` | Crea la explosión de la entidad y la borra. Es la que deben usar las demás áreas. |
+| `create_explosion_for(world, entity)` | Solo crea la explosión, sin borrar la entidad. Si es el jugador crea la ráfaga; si no, una explosión simple. |
+| `create_explosion(...)` | Una explosión con centro y velocidad dados. |
+| `create_explosion_burst(...)` | Una ráfaga de varias explosiones. |
+
+## Configuración (`assets/cfg/explosions.json`)
+
+- `explosion`: `size` del cuadro, `frame_duration` y `frames` (tamaño y color de cada cuadro, mientras no hay sprites). Con una clave `image` se usa una hoja de sprites horizontal cortada en cuadros de `size`.
+- `player_burst`: `count` de explosiones, `radius` donde aparecen y `time_spread` (segundos entre la primera y la última).
+- `input.json`: comando `DEBUG_EXPLODE` (tecla `K`). `debug.json`: texto de ayuda.
+
+## Por qué se diseñó así
+
+- **Un solo sistema para todas las áreas.** Quien destruye algo llama a `destroy_with_explosion` y no repite la lógica de animación, velocidad ni ráfagas.
+- **La explosión hereda la velocidad.** Lleva `CVelocity`, así que el `system_movement` existente la mueve y el wraparound también le aplica.
+- **La animación es un componente y un sistema generales.** `CAnimation` sirve también para las minas animadas y el núcleo de las bases, no solo para explosiones.
+- **La duración la controla `CLifetime`.** Así lifetime solo borra por tiempo, como pidió la revisión de la semana 5, y la animación no tiene lógica de borrado.
+- **La ráfaga del jugador es una entidad con `CExplosionBurst`.** Se mueve con la velocidad del jugador, así cada explosión nace a lo largo de su trayectoria. Se borra sola al terminar.
+- **El jugador se distingue por `CTagPlayer`**, no por una bandera extra: solo él genera la ráfaga.
+- **La pausa las congela** porque los sistemas no corren en pausa y las explosiones llevan `CSurface`.
+- **Valores provisionales.** Los cuadros son cuadrados de color hasta que estén los sprites de explosión.
