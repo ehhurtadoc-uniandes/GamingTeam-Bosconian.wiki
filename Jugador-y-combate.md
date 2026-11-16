@@ -199,3 +199,35 @@ Ninguna nueva. Usa las `hitbox` de enemigos y bases ya definidas en `enemies.jso
 - **Corre entre el movimiento y el wraparound** para resolver el choque con las posiciones ya actualizadas.
 - **Límite conocido.** Con varios enemigos convergiendo a la vez puede quedar un solape pequeño un par de frames, aunque nunca se atraviesan.
 - **El rebote es momentáneo.** El steering de los enemigos vuelve a girarlos hacia el jugador, a la tasa que define `max_force`.
+
+# Disparo especial: tres balas al frente y una atrás (LC-HAB-01, LC-JUG-04)
+
+Si el nivel da la habilidad especial, el jugador dispara con Z cuatro balas: tres al frente, abiertas en abanico, y una atrás. Sin la habilidad dispara dos (una al frente y una atrás). Al empezar el nivel aparece un mensaje que avisa de la habilidad.
+
+## Componentes
+
+| Componente | Archivo | Qué guarda |
+| --- | --- | --- |
+| `CSpecialShot` | `src/ecs/components/c_special_shot.py` | `forward_bullets` (balas al frente) y `spread_degrees` (ángulo entre balas vecinas). |
+
+## Sistemas y funciones
+
+| Nombre | Archivo | Qué hace |
+| --- | --- | --- |
+| `system_player_fire` | `src/ecs/systems/s_player_fire.py` | Si el jugador tiene `CSpecialShot`, dispara `forward_bullets` balas en abanico al frente; si no, una. Siempre una atrás. |
+| `fan_directions` | `src/ecs/systems/s_player_fire.py` | Reparte `count` direcciones simétricas alrededor de la dirección del jugador, separadas `spread_degrees`. |
+| `create_special_shot_message` | `src/create/prefab_special_message.py` | Crea el texto de interfaz del mensaje, con `CLifetime` y `CTagHideOnPause`. |
+
+## Configuración
+
+- `assets/cfg/levels/*.json`: clave `special` (`true` si el nivel da la habilidad; si falta, no la da). Documentada en `docs/formato-niveles.md`.
+- `assets/cfg/player.json`, bloque `special_shot`: `forward_bullets`, `spread_degrees`, `message_duration` y `message` (texto, anclaje, alineación y color).
+
+## Por qué se diseñó así
+
+- **La habilidad es un componente.** `CSpecialShot` solo está en el jugador cuando el nivel la da, y `system_player_fire` pregunta si lo tiene. No hay banderas ni subclases del jugador.
+- **La habilidad se define por nivel.** La clave `special` del nivel decide si el prefab agrega el componente (LC-HAB-01.2).
+- **Las balas son las mismas.** El abanico solo cambia la dirección de cada bala; usan el prefab, la hitbox y el borrado al salir de pantalla de las balas normales.
+- **La cantidad de balas y el ángulo están en el JSON.** Se ajustan sin tocar código.
+- **El mensaje es una entidad de interfaz con `CLifetime`.** Se borra solo, como se recomendó en las correcciones para entidades temporales, y se esconde en pausa.
+- **Valores provisionales.** El ángulo (12°) y la duración del mensaje (2.5 s).
