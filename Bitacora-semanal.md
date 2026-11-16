@@ -119,3 +119,9 @@ Afinar con el juego original los tiempos de reaparición, la invulnerabilidad y 
   - `MenuScene`, `TitleScene` y `TextScene`; menú reutilizable con `CMenu`, `CMenuItem` y `system_menu_highlight`.
   - Estrellas que caen en los menús (`LC-EST-04`) y ronda elegida en `GameStateService.level_index`.
   - Pruebas en `tests/test_menu.py`.
+
+## Semana 3 (16 al 22 de noviembre de 2026)
+
+### Valeria Martínez — Jugador y combate
+- [#30](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/30)  Disparo especial de tres balas al frente y una atrás, LC-HAB-01 y LC-JUG-04 [PR #87](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/87): CSpecialShot, fan_directions en system_player_fire, create_special_shot_message, clave "special" en el JSON del nivel y bloque "special_shot" en player.json. Al empezar el nivel sale el mensaje de la habilidad. Pruebas en tests/test_special_shot.py.
+- [#41](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/41)  Bono: control con gamepad, LC-GPD-01 [PR #88](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/88): CGamepadBinding, GamepadService, create_gamepad_input, soporte de botones, stick y cruceta en system_input, y assets/cfg/gamepad.json. Usa los mismos comandos que el teclado, así que se puede cambiar entre teclado y mando sin problema. Pruebas en tests/test_gamepad.py.
