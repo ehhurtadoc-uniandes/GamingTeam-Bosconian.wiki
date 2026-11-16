@@ -120,3 +120,52 @@ Una explosión también lleva `CTransform`, `CVelocity`, `CSurface` y `CLifetime
 - **El jugador se distingue por `CTagPlayer`**, no por una bandera extra: solo él genera la ráfaga.
 - **La pausa las congela** porque los sistemas no corren en pausa y las explosiones llevan `CSurface`.
 - **Valores provisionales.** Los cuadros son cuadrados de color hasta que estén los sprites de explosión.
+
+# Muerte, vidas y reaparición del jugador (LC-VID-01)
+
+Al morir se pierde una vida y el jugador reaparece. Sin vidas de reserva, la partida termina y se pasa a la escena de derrota.
+
+## Componentes
+
+| Componente | Archivo | Qué guarda |
+| --- | --- | --- |
+| `CPlayerDead` | `src/ecs/components/c_player_dead.py` | Segundos que faltan para reaparecer (`remaining`) y si esta muerte es el fin de la partida (`game_over`). |
+| `CPlayerInvulnerable` | `src/ecs/components/c_player_invulnerable.py` | Duración de la invulnerabilidad y tiempo transcurrido. |
+
+El jugador oculto usa `CTagHidden`, que ya existía y `system_rendering` respeta.
+
+## Sistemas y funciones (`src/ecs/systems/s_player_death.py`)
+
+| Nombre | Qué hace |
+| --- | --- |
+| `system_player_death` | Detecta con `system_collision` los choques del jugador con las capas que lo matan. Llama a `kill_player` y destruye con explosión a lo que lo mató, si es un enemigo o una bala enemiga. |
+| `kill_player` | Crea las explosiones del jugador, descuenta una vida, añade `CPlayerDead` y `CTagHidden`, y pone en cero su velocidad. |
+| `system_player_respawn` | Cuenta el retraso. Al terminar, el jugador reaparece en el mismo lugar con velocidad cero, y empieza su invulnerabilidad. Devuelve `True` si era el fin de la partida. |
+| `system_player_invulnerability` | Hace parpadear al jugador y, al terminar el tiempo, lo vuelve vulnerable. |
+| `is_vulnerable` | `True` si el jugador existe y no está muerto ni es invulnerable. |
+
+`system_player_acceleration` y `system_player_fire` ignoran al jugador que tiene `CPlayerDead`. `PlayScene` cambia a la escena `defeat` cuando `system_player_respawn` devuelve `True`.
+
+## Configuración
+
+`assets/cfg/player.json`, sección `respawn`:
+- `delay`: segundos entre la muerte y la reaparición.
+- `invulnerable_time`: segundos de invulnerabilidad tras reaparecer.
+- `blink_interval`: cada cuántos segundos alterna visible y oculto mientras es invulnerable.
+
+`ConstantsService`: `player_death_layers` (capas que matan al jugador: enemigo, bala enemiga y obstáculo) y `player_kills_layers` (las que mueren con él: enemigo y bala enemiga).
+
+`assets/cfg/defeat.json`: textos de la escena de derrota provisional. `input.json`: comando `DEBUG_KILL` (tecla `L`).
+
+## Por qué se diseñó así
+
+- **El jugador no se borra al morir, se oculta.** La escena, la cámara y el resto de sistemas conservan una referencia al jugador. Si se borrara y recreara, habría que actualizar esas referencias y manejar el caso "no hay jugador" en todos lados.
+- **La muerte es un componente (`CPlayerDead`).** Los sistemas que deben ignorar al jugador muerto solo consultan si lo tiene, en vez de usar una variable de estado externa.
+- **La invulnerabilidad es otro componente.** Evita que el jugador muera varias veces seguidas al reaparecer junto a los enemigos que lo perseguían, y el parpadeo avisa al jugador.
+- **`system_collision` solo detecta.** La muerte usa los pares de capas del jugador con enemigos, balas enemigas y obstáculos, sin otro sistema de colisiones.
+- **Las capas están en `ConstantsService`.** Cambiar con qué cosas muere el jugador no obliga a tocar el sistema.
+- **Se descuenta la vida en `kill_player`, no al reaparecer.** Así el HUD de vidas se actualiza en el momento de la muerte. Con 0 vidas de reserva, `lose_life` devuelve `False` y esa muerte es el fin de la partida (LC-VID-01: cero vidas se considera una vida).
+- **`system_player_respawn` devuelve si es el fin y la escena decide cambiar.** Los sistemas no cambian de escena; eso lo hace `PlayScene`.
+- **Se espera el retraso antes de la derrota** para que se vean las explosiones.
+- **La escena de derrota es provisional.** Existe para que el flujo funcione; la completa corresponde a Motor y escenas.
+- **El cuerpo de la base no mata al jugador** porque LC-COL-04 solo habla de enemigos y balas enemigas.
