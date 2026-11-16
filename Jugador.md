@@ -64,3 +64,14 @@ Las secciones `hitbox` son opcionales:
 
 ```json
 "hitbox": { "size": { "w": 12, "h": 12 }, "offset": { "x": 0, "y": 0 } }
+## Por qué se diseñó así
+
+- **La hitbox es un componente aparte.** Así el tamaño de colisión no depende del dibujo: se puede achicar para que un roce en el borde del sprite no cuente como choque, y cambiar sin tocar el sprite.
+- **Las capas son un enum y los pares se pasan como parámetro.** Cada sistema pide solo los cruces que le importan, por ejemplo `PLAYER_BULLET` con `ENEMY`. No hay una tabla central de reglas ni código para cada pareja posible.
+- **`system_collision` solo detecta.** Así el mismo sistema sirve para las muertes, las explosiones, los rebotes y el puntaje, que corresponden a otros issues.
+- **La capa decide con quién choca algo.** Las piezas de la base se dividen en cuerpo, torreta y núcleo porque cada una reacciona distinto: el cuerpo rebota enemigos, las torretas y el núcleo reciben daño.
+- **Con wraparound en el cálculo.** Se reutiliza `wrapped_delta`, el mismo cálculo del steering y de las torretas, para que el mundo toroidal no rompa los choques en los bordes.
+- **La tecla `H` dibuja las hitbox** para poder revisar que coincidan con lo que se espera.
+- **Valores provisionales.** Los tamaños de hitbox cambiarán cuando estén los sprites.
+- **Pendiente.** La capa `OBSTACLE` ya existe, pero aún no hay prefab de obstáculos.
+
