@@ -231,3 +231,52 @@ Si el nivel da la habilidad especial, el jugador dispara con Z cuatro balas: tre
 - **La cantidad de balas y el ángulo están en el JSON.** Se ajustan sin tocar código.
 - **El mensaje es una entidad de interfaz con `CLifetime`.** Se borra solo, como se recomendó en las correcciones para entidades temporales, y se esconde en pausa.
 - **Valores provisionales.** El ángulo (12°) y la duración del mensaje (2.5 s).
+
+# Control con gamepad (LC-GPD-01, bono)
+
+El juego se puede jugar con teclado, con gamepad o con los dos a la vez. El gamepad usa el mismo sistema de comandos que el teclado (patrón Command), así que las escenas no saben de dónde viene cada acción.
+
+## Controles
+
+| Acción | Teclado | Gamepad |
+| --- | --- | --- |
+| Dirección | Flechas | Stick izquierdo o cruceta |
+| Disparar / aceptar | Z | A / X (botón 0) |
+| Segunda habilidad / volver | X | B / círculo (botón 1) |
+| Pausa | P / Esc | Start (botón 7) |
+
+## Componentes
+
+| Componente | Archivo | Qué guarda |
+| --- | --- | --- |
+| `CGamepadBinding` | `src/ecs/components/c_gamepad_binding.py` | Tipo de fuente (`BUTTON`, `AXIS`, `HAT`), índice, signo del eje, dirección de la cruceta y zona muerta. |
+
+Cada comando de gamepad es una entidad con `CInputCommand` (nombre de la acción) y `CGamepadBinding`.
+
+## Sistemas, servicios y funciones
+
+| Nombre | Archivo | Qué hace |
+| --- | --- | --- |
+| `system_input` | `src/ecs/systems/s_input.py` | Traduce teclas y eventos del gamepad en comandos. Los ejes y la cruceta generan START al activarse y END al soltarse. |
+| `create_gamepad_input` | `src/create/prefab_input.py` | Crea los comandos de gamepad a partir de `gamepad.json`. |
+| `GamepadService` | `src/engine/services/gamepad_service.py` | Abre los gamepads conectados y atiende conexión y desconexión. |
+
+## Configuración
+
+`assets/cfg/gamepad.json`:
+- `dead_zone`: desde qué valor del stick (0 a 1) cuenta como presionado.
+- `buttons`: acción → lista de botones.
+- `axes`: acción → lista de `{axis, sign}` (eje y sentido).
+- `hats`: acción → lista de `{hat, x | y}` (cruceta).
+
+Los nombres de acción son los de `input.json`.
+
+## Por qué se diseñó así
+
+- **Mismos comandos que el teclado.** El gamepad no toca la lógica del juego: cualquier escena que reconoce `PLAYER_LEFT` o `MENU_ACCEPT` funciona con mando sin cambios. Cambiar entre teclado y gamepad es automático.
+- **Cada fuente es una entidad.** Teclado y gamepad son comandos distintos para la misma acción, igual que una acción puede tener varias teclas.
+- **Clave negativa única por comando de gamepad.** Las escenas guardan qué teclas están presionadas por `(acción, clave)`; así, flecha y stick a la vez se suman y soltar uno no cancela el otro.
+- **Los ejes se convierten en START y END.** Un stick analógico se vuelve un botón con zona muerta, y solo se genera un evento al cambiar de estado, no uno por cada pequeño movimiento.
+- **El servicio abre los mandos.** pygame no entrega eventos de un gamepad hasta que se abre; `GamepadService` lo hace al iniciar y al conectar, y lo olvida al desconectar.
+- **Todo en JSON.** Los números de botón varían según el mando y el sistema; se ajustan sin tocar código.
+- **Límite conocido.** Los índices siguen el esquema de Xbox (A=0, B=1, Start=7). No se probó con un mando físico ni en la versión web.
