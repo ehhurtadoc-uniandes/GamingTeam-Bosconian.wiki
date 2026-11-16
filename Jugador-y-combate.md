@@ -197,7 +197,7 @@ Ninguna nueva. Usa las `hitbox` de enemigos y bases ya definidas en `enemies.jso
 - **La base no se mueve.** El enemigo recibe todo el desplazamiento; entre enemigos se reparte a partes iguales.
 - **Rebotar no destruye.** Solo choques con el jugador y con balas matan; por eso el rebote no explota.
 - **Corre entre el movimiento y el wraparound** para resolver el choque con las posiciones ya actualizadas.
-- **Límite conocido.** Con varios enemigos convergiendo a la vez puede quedar un solape pequeño un par de frames, aunque nunca se atraviesan.
+- **Varias pasadas por paso.** Separar una pareja puede meter a un enemigo en otro o en una base que no estaban en la lista de choques. Por eso el sistema vuelve a detectar y separar hasta que no queda solape, con un máximo de 4 pasadas (`MAX_PASSES`). Las bases se resuelven al final de cada pasada, así un enemigo nunca termina el paso dentro de una base. Con muchos enemigos amontonados puede quedar un solape mínimo entre ellos, que se corrige en los pasos siguientes.
 - **El rebote es momentáneo.** El steering de los enemigos vuelve a girarlos hacia el jugador, a la tasa que define `max_force`.
 
 # Disparo especial: tres balas al frente y una atrás (LC-HAB-01, LC-JUG-04)
