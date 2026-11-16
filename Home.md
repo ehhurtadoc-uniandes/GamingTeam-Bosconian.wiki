@@ -11,3 +11,4 @@ Welcome to the GamingTeam-Bosconian wiki!
 ## Diseño por área
 
 - [[Enemigos e IA|Enemigos-e-IA]]
+- [[Jugador: disparo doble|Jugador:-disparo-doble]]
