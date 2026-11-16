@@ -67,6 +67,17 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
   - Revisión y correcciones en los PRs de textos y puntaje de Esteban ([PR #71](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/71), [PR #72](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/72)).
   - Input llevado a `main` ([PR #67](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/67)) y correcciones del movimiento llevadas a `main` ([PR #74](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/74)), que habían quedado en ramas ya fusionadas.
 
+### Valeria Martínez — Jugador y combate
+
+- [#15](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/15) Colisiones AABB con componente HitBox, `LC-COL-01` y `LC-COL-02` ([PR #81](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/81)):
+  - `CHitBox` y `CollisionLayer`: la hitbox es un rectángulo aparte del sprite, con tamaño, offset y capa.
+  - `system_collision`: recibe pares de capas y devuelve las parejas de entidades que se solapan, también cruzando los bordes del mundo. Solo detecta; cada área decide la reacción.
+  - `add_hitbox` y sección `hitbox` opcional en `player.json`, `enemies.json` y `base.json`. Jugador, enemigos, balas y piezas de la base ya tienen hitbox.
+  - `system_enemy_bullet_collision` pasó a usar `system_collision`.
+  - Tecla `H` en modo de depuración para dibujar las hitbox (`system_debug_hitboxes`).
+  - Pruebas en `tests/test_collision.py`. Diseño documentado en [Jugador y combate](Jugador-y-combate).
+  - Pendiente: las reacciones (muerte, explosiones, rebote, puntaje) y el prefab de obstáculos, que usa la capa `OBSTACLE`.
+
 ### Esteban Leal — Motor y escenas
 
 - [#4](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/4) Carga de configuración JSON, `LC-EG-06` ([PR #63](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/63)):
