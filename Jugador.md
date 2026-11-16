@@ -61,11 +61,9 @@ Sistema de colisiones rectangulares (AABB) con una hitbox separada del sprite, p
 ## Configuración
 
 Las secciones `hitbox` son opcionales:
-
-```json
 "hitbox": { "size": { "w": 12, "h": 12 }, "offset": { "x": 0, "y": 0 } }
 
-##
+
 ## Por qué se diseñó así
 
 - **La hitbox es un componente aparte.** Así el tamaño de colisión no depende del dibujo: se puede achicar para que un roce en el borde del sprite no cuente como choque, y cambiar sin tocar el sprite.
