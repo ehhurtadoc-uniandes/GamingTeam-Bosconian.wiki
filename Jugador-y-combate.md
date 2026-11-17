@@ -280,3 +280,35 @@ Los nombres de acción son los de `input.json`.
 - **El servicio abre los mandos.** pygame no entrega eventos de un gamepad hasta que se abre; `GamepadService` lo hace al iniciar y al conectar, y lo olvida al desconectar.
 - **Todo en JSON.** Los números de botón varían según el mando y el sistema; se ajustan sin tocar código.
 - **Límite conocido.** Los índices siguen el esquema de Xbox (A=0, B=1, Start=7). No se probó con un mando físico ni en la versión web.
+
+---
+
+# Sprite de la nave con 8 orientaciones (RNF)
+
+La nave usa el sprite de la hoja del curso y gira según su dirección. Issue [#95](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/95), [PR #92](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/92).
+
+> Sección agregada en la [[auditoría del 16 de noviembre|Auditoria-codigo-wiki-proyecto]] a partir del código de `main`.
+
+## Componentes
+
+- `CDirectionalSprite` (`src/ecs/components/c_directional_sprite.py`): los 8 cuadros de la nave ya girados (`frames`) y cuál se está mostrando (`current`).
+
+## Sistemas y funciones
+
+- `system_player_sprite` (`src/ecs/systems/s_player_sprite.py`): mira la dirección de `CPlayerMovement` y, solo si cambió, pone en `CSurface` el cuadro que corresponde.
+- `direction_index(direction_x, direction_y, frame_count)`: convierte la dirección en un índice de 0 a 7, en pasos de 45° y en sentido horario desde "arriba".
+- `build_directional_frames` y `get_directional_frames` (`src/create/prefab_player.py`): generan los 8 cuadros girando la imagen y los guardan en el servicio de imágenes.
+
+## Configuración (`assets/cfg/player.json`)
+
+- `image`: ruta del sprite (`assets/img/player.png`, apuntando hacia arriba). Sin esta clave la nave vuelve a ser un cuadrado de `color`.
+- `size`: lienzo de cada cuadro (24 x 24). Debe alcanzar para la imagen girada 45°.
+
+## Por qué se diseñó así
+
+- **Los cuadros se generan una vez**, al crear al jugador, y quedan en caché. Girar la imagen en cada frame sería más lento y la degradaría.
+- **Todos los cuadros miden lo mismo.** La imagen girada se centra en un lienzo fijo, así el sprite no "salta" al girar y la hitbox sigue centrada.
+- **Un error claro si la imagen no cabe.** Si la rotación no entra en `size`, se lanza `ValueError` al crear al jugador y no se recorta en silencio.
+- **La hitbox no depende del sprite**: sigue siendo la de `player.json` (12 x 12).
+
+Pruebas en `tests/test_player_sprite.py`.

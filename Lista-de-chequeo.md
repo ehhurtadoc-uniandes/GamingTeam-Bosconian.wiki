@@ -2,28 +2,30 @@
 
 Esta es una lista posible de elementos para "hacer check", para que ustedes tengan una guía del funcionamiento del juego. Se ve como una lista larga, pero se espera que sea bien específica y desglosada para que tengan una idea de qué es lo que les falta para tener un juego completo.
 
+> ✅ **Estado al 16 de noviembre de 2026:** los ítems marcados se verificaron contra el código de `main` (commit `a2209c2`) en la [[auditoría|Auditoria-codigo-wiki-proyecto]]. 🟡 marca lo que está a medias y dice qué falta. Quien cierre un issue marca aquí sus ítems.
+
 > ⭐ **Nota:** todos los elementos marcados con ⭐ (en negrita + itálica) son los **bonos**.
 
 ## Estructura general
 
-- [ ] `LC-EG-01` El juego debe ser implementado únicamente utilizando Pygame + Esper
-  - [ ] `LC-EG-01.1` Solamente se permiten API externos para cargar archivos JSON
-  - [ ] `LC-EG-01.2` Traten de no abusar de las librerías de Python. Limítense a lo básico
-- [ ] `LC-EG-02` Deben utilizar la arquitectura ECS utilizando Esper
+- [x] `LC-EG-01` El juego debe ser implementado únicamente utilizando Pygame + Esper
+  - [x] `LC-EG-01.1` Solamente se permiten API externos para cargar archivos JSON
+  - [x] `LC-EG-01.2` Traten de no abusar de las librerías de Python. Limítense a lo básico
+- [x] `LC-EG-02` Deben utilizar la arquitectura ECS utilizando Esper
 - [ ] `LC-EG-03` Debe tener al menos 10 niveles individuales antes de lograr la victoria
-- [ ] `LC-EG-04` Implementen un modo "trampa" para que sea fácil observar el juego
+- [ ] `LC-EG-04` Implementen un modo "trampa" para que sea fácil observar el juego — 🟡 *Parcial: existe un modo de depuración (`debug.json`), pero no el modo trampa (#40)*
 - [ ] `LC-EG-05` ⭐ ***Diseño de un nivel "jefe"***
   - [ ] `LC-EG-05.1` Esto implica el diseño de un personaje "jefe" y un mundo jefe
-- [ ] `LC-EG-06` Todas las definiciones de nivel, jugador, enemigos, recursos, etc. deben estar definidas en algún archivo externo (JSON, XML, CSV, binario, etc.)
+- [x] `LC-EG-06` Todas las definiciones de nivel, jugador, enemigos, recursos, etc. deben estar definidas en algún archivo externo (JSON, XML, CSV, binario, etc.)
 
 ## Flujo de escenas
 
 - [ ] `LC-ESC-01` ⭐ ***Intro animado***
   - [ ] `LC-ESC-01.1` Al iniciar el juego. Se debe poder saltar al presionar un botón
-- [ ] `LC-ESC-02` Escena de título
-  - [ ] `LC-ESC-02.1` Selección de niveles
-  - [ ] `LC-ESC-02.2` Opción para seleccionar los créditos (o mostrarlos en el título)
-  - [ ] `LC-ESC-02.3` Opción para ver las instrucciones (o esperar y salen)
+- [x] `LC-ESC-02` Escena de título
+  - [x] `LC-ESC-02.1` Selección de niveles
+  - [x] `LC-ESC-02.2` Opción para seleccionar los créditos (o mostrarlos en el título)
+  - [x] `LC-ESC-02.3` Opción para ver las instrucciones (o esperar y salen)
 - [ ] `LC-ESC-03` ⭐ ***Modo atractor + instrucciones***
   - [ ] `LC-ESC-03.1` El modo atractor se ejecuta solo después de un tiempo sin hacer nada
   - [ ] `LC-ESC-03.2` Debe contener el modo atractor seguido de las instrucciones
@@ -32,17 +34,17 @@ Esta es una lista posible de elementos para "hacer check", para que ustedes teng
   - [ ] `LC-ESC-04.1` ⭐ ***"Cutscene" al comenzar el juego***
     - [ ] `LC-ESC-04.1.1` Animación sencilla, ver el juego para darse una idea
   - [ ] `LC-ESC-04.2` Al iniciar, texto y sonido de "BLAST OFF!" o similar. No se puede mover el jugador en este momento
-  - [ ] `LC-ESC-04.3` Se debe poder pausar el juego
-    - [ ] `LC-ESC-04.3.1` Al pausar el juego, los enemigos y el jugador desaparecen
-    - [ ] `LC-ESC-04.3.2` Las estrellas permanecen brillando pero quietas
-    - [ ] `LC-ESC-04.3.3` Las imágenes del minimapa desaparecen
-    - [ ] `LC-ESC-04.3.4` Aparece un texto que diga "JUEGO PAUSADO" o algo parecido
+  - [ ] `LC-ESC-04.3` Se debe poder pausar el juego — 🟡 *Parcial: falta `LC-ESC-04.3.5`, el menú de opciones desde la pausa (#35)*
+    - [x] `LC-ESC-04.3.1` Al pausar el juego, los enemigos y el jugador desaparecen
+    - [x] `LC-ESC-04.3.2` Las estrellas permanecen brillando pero quietas
+    - [x] `LC-ESC-04.3.3` Las imágenes del minimapa desaparecen
+    - [x] `LC-ESC-04.3.4` Aparece un texto que diga "JUEGO PAUSADO" o algo parecido
     - [ ] `LC-ESC-04.3.5` Se puede acceder al mismo menú de opciones de la escena de título
   - [ ] `LC-ESC-04.4` Se pasa de nivel al eliminar todas las bases del mismo
 - [ ] `LC-ESC-05` Escena de victoria al terminar todos los niveles (i.e. nivel 10 o nivel jefe → victoria)
   - [ ] `LC-ESC-05.1` Pasa a la escena de título al presionar un botón
   - [ ] `LC-ESC-05.2` Muestra cuántas vidas y continuaciones se usaron
-- [ ] `LC-ESC-06` Escena de derrota al perder todas las vidas
+- [ ] `LC-ESC-06` Escena de derrota al perder todas las vidas — 🟡 *Parcial: hay una escena provisional de fin del juego, sin la opción de continuar (#37)*
   - [ ] `LC-ESC-06.1` Tiene una opción de "continuar" en el mismo nivel en que se encuentra, con un tiempo máximo de 5 segundos para aceptar. Si no se acepta, se devuelve a la escena de título
   - [ ] `LC-ESC-06.2` Continuar significa recuperar todas las vidas y perder todo el puntaje
 - [ ] `LC-ESC-07` ⭐ ***Escena de felicitación de puntaje máximo***
@@ -57,38 +59,38 @@ Esta es una lista posible de elementos para "hacer check", para que ustedes teng
 
 ### Colisiones
 
-- [ ] `LC-COL-01` Se deben usar colisiones rectangulares tipo AABB
-- [ ] `LC-COL-02` Se debe usar un componente tipo HitBox para tener colisiones aparte
-- [ ] `LC-COL-03` Si los enemigos chocan entre ellos o contra una base, "rebotan"
-- [ ] `LC-COL-04` Si los enemigos o balas enemigas chocan con el jugador, mueren ellos y el jugador también
-- [ ] `LC-COL-05` Toda colisión provoca una explosión, con la excepción del jugador, que provoca varias
-- [ ] `LC-COL-06` Las explosiones de los enemigos conservan la velocidad del enemigo
+- [x] `LC-COL-01` Se deben usar colisiones rectangulares tipo AABB
+- [x] `LC-COL-02` Se debe usar un componente tipo HitBox para tener colisiones aparte
+- [x] `LC-COL-03` Si los enemigos chocan entre ellos o contra una base, "rebotan"
+- [x] `LC-COL-04` Si los enemigos o balas enemigas chocan con el jugador, mueren ellos y el jugador también
+- [ ] `LC-COL-05` Toda colisión provoca una explosión, con la excepción del jugador, que provoca varias — 🟡 *Parcial: rocas y balas absorbidas no dejan explosión*
+- [x] `LC-COL-06` Las explosiones de los enemigos conservan la velocidad del enemigo
 
 ### Estrellas
 
-- [ ] `LC-EST-01` Generadas al azar en todas las escenas, con colores al azar
-- [ ] `LC-EST-02` Las estrellas brillan lentamente con transparencia de 0 a 255, a una velocidad fija pero a diferentes tiempos
-- [ ] `LC-EST-03` Efecto paralaje (parallax): las estrellas se mueven a una velocidad diferente, más despacio que los elementos del frente
-- [ ] `LC-EST-04` En los menús diferentes al juego, las estrellas van de arriba hacia abajo
+- [x] `LC-EST-01` Generadas al azar en todas las escenas, con colores al azar
+- [ ] `LC-EST-02` Las estrellas brillan lentamente con transparencia de 0 a 255, a una velocidad fija pero a diferentes tiempos — 🟡 *Parcial: parpadean prendido/apagado, sin el paso gradual de 0 a 255 (#10)*
+- [x] `LC-EST-03` Efecto paralaje (parallax): las estrellas se mueven a una velocidad diferente, más despacio que los elementos del frente
+- [x] `LC-EST-04` En los menús diferentes al juego, las estrellas van de arriba hacia abajo
 
 ### Cámara
 
-- [ ] `LC-CAM-01` Debe existir una "cámara" que siga al jugador en el mundo
-- [ ] `LC-CAM-02` Todos los elementos dependen del posicionamiento de la cámara
-- [ ] `LC-CAM-03` La interfaz NO depende de la cámara. Deben encontrar un modo de distinguir entre los dos elementos
+- [x] `LC-CAM-01` Debe existir una "cámara" que siga al jugador en el mundo
+- [x] `LC-CAM-02` Todos los elementos dependen del posicionamiento de la cámara
+- [x] `LC-CAM-03` La interfaz NO depende de la cámara. Deben encontrar un modo de distinguir entre los dos elementos
 
 ## Interfaz
 
 ### Puntaje
 
-- [ ] `LC-PUN-01` Texto de HI-SCORE. Comienza por defecto en 20.000 puntos
-- [ ] `LC-PUN-02` 1UP marca el puntaje del jugador
-- [ ] `LC-PUN-03` Si supera el HI-SCORE, se actualiza al mismo tiempo
+- [x] `LC-PUN-01` Texto de HI-SCORE. Comienza por defecto en 20.000 puntos
+- [x] `LC-PUN-02` 1UP marca el puntaje del jugador
+- [x] `LC-PUN-03` Si supera el HI-SCORE, se actualiza al mismo tiempo
 
 ### Minimapa
 
-- [ ] `LC-MIN-01` Muestra tres cosas: el jugador, las bases enemigas y los ataques especiales de formación
-- [ ] `LC-MIN-02` El mundo se repite en dos dimensiones: llegar a un lado hace que se vaya al otro extremo del minimapa
+- [ ] `LC-MIN-01` Muestra tres cosas: el jugador, las bases enemigas y los ataques especiales de formación — 🟡 *Parcial: jugador y bases sí; las formaciones dependen del bono #51*
+- [x] `LC-MIN-02` El mundo se repite en dos dimensiones: llegar a un lado hace que se vaya al otro extremo del minimapa
 
 ### Condición de alerta
 
@@ -107,12 +109,12 @@ El juego tiene tres niveles de alerta en cada nuevo nivel.
 
 ### Vidas
 
-- [ ] `LC-VID-01` El jugador tiene cuatro vidas (cero vidas se considera una vida)
-- [ ] `LC-VID-02` Se obtiene una vida extra:
-  - [ ] `LC-VID-02.1` A los 50.000 puntos
-  - [ ] `LC-VID-02.2` A los 100.000 puntos
-  - [ ] `LC-VID-02.3` Cada 100.000 puntos (200.000, 300.000, 400.000, etc.)
-- [ ] `LC-VID-03` Si supera el máximo número de vidas visibles (cuatro), sale un número mostrando el total en la esquina inferior derecha de las vidas
+- [x] `LC-VID-01` El jugador tiene cuatro vidas (cero vidas se considera una vida)
+- [x] `LC-VID-02` Se obtiene una vida extra:
+  - [x] `LC-VID-02.1` A los 50.000 puntos
+  - [x] `LC-VID-02.2` A los 100.000 puntos
+  - [x] `LC-VID-02.3` Cada 100.000 puntos (200.000, 300.000, 400.000, etc.)
+- [x] `LC-VID-03` Si supera el máximo número de vidas visibles (cuatro), sale un número mostrando el total en la esquina inferior derecha de las vidas
 
 ### Ronda (nivel)
 
@@ -120,18 +122,18 @@ El juego tiene tres niveles de alerta en cada nuevo nivel.
 
 ## Jugador
 
-- [ ] `LC-JUG-01` Movimiento automático, con aceleración lenta al comenzar el nivel
-- [ ] `LC-JUG-02` Selección de dirección con flechas
-- [ ] `LC-JUG-03` Disparo de DOS balas, una hacia adelante del jugador y otra hacia atrás, con la tecla Z
-- [ ] `LC-JUG-04` Con la primera habilidad especial se pueden disparar tres balas de frente
-- [ ] `LC-JUG-05` Las balas desaparecen al salir de la pantalla
+- [x] `LC-JUG-01` Movimiento automático, con aceleración lenta al comenzar el nivel
+- [x] `LC-JUG-02` Selección de dirección con flechas
+- [x] `LC-JUG-03` Disparo de DOS balas, una hacia adelante del jugador y otra hacia atrás, con la tecla Z
+- [x] `LC-JUG-04` Con la primera habilidad especial se pueden disparar tres balas de frente
+- [x] `LC-JUG-05` Las balas desaparecen al salir de la pantalla
 
 ### Habilidad especial (tres balas disparando al frente)
 
-- [ ] `LC-HAB-01` El jugador debe tener una habilidad especial
-  - [ ] `LC-HAB-01.1` En el juego original, recibe la posibilidad de disparar tres balas hacia adelante
-  - [ ] `LC-HAB-01.2` Esto se define por nivel: si tiene la habilidad especial o no
-  - [ ] `LC-HAB-01.3` Al principio del nivel sale un mensaje marcando la habilidad especial
+- [x] `LC-HAB-01` El jugador debe tener una habilidad especial
+  - [x] `LC-HAB-01.1` En el juego original, recibe la posibilidad de disparar tres balas hacia adelante
+  - [x] `LC-HAB-01.2` Esto se define por nivel: si tiene la habilidad especial o no
+  - [x] `LC-HAB-01.3` Al principio del nivel sale un mensaje marcando la habilidad especial
 
 ### ⭐ Segunda habilidad especial (naturaleza definida por ustedes)
 
@@ -143,20 +145,20 @@ El juego tiene tres niveles de alerta en cada nuevo nivel.
 
 ### ⭐ Juego con control (i.e. gamepad)
 
-- [ ] `LC-GPD-01` ⭐ ***Se puede cambiar entre teclado y gamepad sin problema***
+- [x] `LC-GPD-01` ⭐ ***Se puede cambiar entre teclado y gamepad sin problema***
 
 ## Enemigos
 
-- [ ] `LC-ENE-01` Los enemigos salen al azar desde todas las direcciones. Aumentan dependiendo de la dificultad
-- [ ] `LC-ENE-02` Los enemigos tienen comportamiento de IA con "steering behaviours"
-  - [ ] `LC-ENE-02.1` Dependiendo de la dificultad, se aproximan más al jugador o se desvían más
-  - [ ] `LC-ENE-02.2` Su velocidad siempre es un poco mayor que la del jugador
+- [x] `LC-ENE-01` Los enemigos salen al azar desde todas las direcciones. Aumentan dependiendo de la dificultad
+- [x] `LC-ENE-02` Los enemigos tienen comportamiento de IA con "steering behaviours"
+  - [x] `LC-ENE-02.1` Dependiendo de la dificultad, se aproximan más al jugador o se desvían más
+  - [x] `LC-ENE-02.2` Su velocidad siempre es un poco mayor que la del jugador
 
 ### Tipos de enemigos
 
-- [ ] `LC-TEN-01` **Tipo I** (50 puntos): persiguen y se van después de un rato
-- [ ] `LC-TEN-02` **Tipo P** (60 puntos): persiguen pero rápidamente se vuelven aleatorios
-- [ ] `LC-TEN-03` **Tipo E** (70 puntos): van derecho, rápido, y no se desvían
+- [ ] `LC-TEN-01` **Tipo I** (50 puntos): persiguen y se van después de un rato — 🟡 *Parcial: el comportamiento está; las balas del jugador aún no destruyen enemigos, así que no dan puntos*
+- [ ] `LC-TEN-02` **Tipo P** (60 puntos): persiguen pero rápidamente se vuelven aleatorios — 🟡 *Parcial: el comportamiento está; aún no da puntos*
+- [ ] `LC-TEN-03` **Tipo E** (70 puntos): van derecho, rápido, y no se desvían — 🟡 *Parcial: el comportamiento está; aún no da puntos*
 - [ ] `LC-TEN-04` Salen del núcleo de las bases cuando están abiertas (se abren y cierran)
 - [ ] `LC-TEN-05` ⭐ ***O en formación***
 - [ ] `LC-TEN-06` ⭐ ***Tipo espía***
@@ -168,11 +170,11 @@ El juego tiene tres niveles de alerta en cada nuevo nivel.
 ### Bases
 
 - [ ] `LC-BAS-01` Puntaje: base 1500, torres 200
-- [ ] `LC-BAS-02` Las bases están quietas en el mundo, con su posición y orientación definidas anteriormente en el config. de nivel
-- [ ] `LC-BAS-03` Desplegadas en modo horizontal o vertical (esto marca la dirección de la vulnerabilidad del núcleo)
-- [ ] `LC-BAS-04` Conformadas por seis torretas y un "núcleo"
-- [ ] `LC-BAS-05` Las torres se abren y disparan pequeñas balas al estar cerca del jugador, a diferentes intervalos
-  - [ ] `LC-BAS-05.1` Los enemigos pueden chocar contra estas balas
+- [x] `LC-BAS-02` Las bases están quietas en el mundo, con su posición y orientación definidas anteriormente en el config. de nivel
+- [x] `LC-BAS-03` Desplegadas en modo horizontal o vertical (esto marca la dirección de la vulnerabilidad del núcleo)
+- [x] `LC-BAS-04` Conformadas por seis torretas y un "núcleo"
+- [x] `LC-BAS-05` Las torres se abren y disparan pequeñas balas al estar cerca del jugador, a diferentes intervalos
+  - [x] `LC-BAS-05.1` Los enemigos pueden chocar contra estas balas
 - [ ] `LC-BAS-06` El núcleo se puede abrir y cerrar. Al abrirse, dispara un enemigo tipo E
   - [ ] `LC-BAS-06.1` Esto depende de la dificultad del nivel. En algunos niveles está siempre abierto y no dispara. En otros se abre y cierra y dispara
 - [ ] `LC-BAS-07` Se destruye de dos formas:
@@ -196,14 +198,14 @@ El juego tiene tres niveles de alerta en cada nuevo nivel.
 
 ## Obstáculos
 
-- [ ] `LC-OBS-01` **Rocas** (10 puntos)
-  - [ ] `LC-OBS-01.1` Estáticas
-- [ ] `LC-OBS-02` **Minas** (20 puntos)
-  - [ ] `LC-OBS-02.1` Estáticas, con luces animadas en los extremos
-  - [ ] `LC-OBS-02.2` ¡Las explosiones de las minas son letales!
+- [x] `LC-OBS-01` **Rocas** (10 puntos)
+  - [x] `LC-OBS-01.1` Estáticas
+- [x] `LC-OBS-02` **Minas** (20 puntos)
+  - [x] `LC-OBS-02.1` Estáticas, con luces animadas en los extremos
+  - [x] `LC-OBS-02.2` ¡Las explosiones de las minas son letales!
   - [ ] `LC-OBS-02.3` Para ser claros, mejor hacerlas de otro color
-- [ ] `LC-OBS-03` **Rocas indestructibles**
+- [ ] `LC-OBS-03` **Rocas indestructibles** — 🟡 *Parcial: indestructibles y absorben balas, pero están quietas (#23)*
   - [ ] `LC-OBS-03.1` Móviles, en una dirección al azar
-  - [ ] `LC-OBS-03.2` ¡Nada las puede destruir!
-  - [ ] `LC-OBS-03.3` Destruyen al jugador, enemigos y balas, pero no destruyen bases (rebotan)
-- [ ] `LC-OBS-04` Los enemigos pueden chocar contra todos los obstáculos y morir con ellos, así como el jugador
+  - [x] `LC-OBS-03.2` ¡Nada las puede destruir!
+  - [ ] `LC-OBS-03.3` Destruyen al jugador, enemigos y balas, pero no destruyen bases (rebotan) — 🟡 *Parcial: destruyen al jugador y a las balas; a los enemigos aún no (#23)*
+- [ ] `LC-OBS-04` Los enemigos pueden chocar contra todos los obstáculos y morir con ellos, así como el jugador — 🟡 *Parcial: el jugador sí muere; los enemigos atraviesan los obstáculos (#23)*

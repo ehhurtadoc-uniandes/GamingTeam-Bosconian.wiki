@@ -20,7 +20,7 @@
 - `CVelocity(vel)`: velocidad en px/s, separada de la posición para que otros sistemas (como el steering) la modifiquen sin mover la entidad.
 - `CSurface(size, color)`: superficie para dibujar la entidad; `.surf` es la imagen y `.area` su rectángulo.
 - `system_movement(world, delta_time)`: único sistema que aplica la velocidad a la posición.
-- `system_rendering(world, screen)`: dibuja las entidades con `CTransform` y `CSurface`: primero el mundo y encima la interfaz (`CTagUI`). La cámara (#6) le agrega el offset solo a las entidades sin `CTagUI`.
+- `system_rendering(world, screen)`: dibuja las entidades con `CTransform` y `CSurface` en tres capas: fondo (`CTagBackground`), mundo y encima la interfaz (`CTagUI`). Con cámara, el mundo se dibuja relativo a ella y recortado a su `viewport` (ver [[Mundo y niveles|Mundo-y-niveles]]). Lo que tiene `CTagHidden` no se dibuja.
 
 ## Game loop y escenas
 
@@ -52,6 +52,7 @@ Como no usamos `world.process()`, la escena llama a `_clear_dead_entities()` des
 | `instructions` | `TextScene` con `instructions.json` | Controles y objetivo; vuelve al título |
 | `credits` | `TextScene` con `credits.json` | Integrantes del equipo; vuelve al título |
 | `play` | `PlayScene` | El juego; usa la ronda de `game_state_service.level_index` |
+| `defeat` | `TextScene` con `defeat.json` | Provisional: "FIN DEL JUEGO" al perder todas las vidas; vuelve al título. La definitiva, con la opción de continuar, es #37 |
 
 ## Menús
 
@@ -170,11 +171,21 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 | `input.json` | Cada acción con su lista de nombres de tecla de pygame |
 | `interface.json` | Fuente, tamaño y color por defecto de los textos de interfaz |
 | `score.json` | HI-SCORE inicial, vidas iniciales, umbrales de vida extra y diseño del HUD de puntaje y vidas |
-| `player.json` | Tamaño, color y movimiento del jugador |
-| `enemies.json` | Tamaño, color y parámetros de steering de cada enemigo |
+| `gamepad.json` | Botones, ejes y cruceta del mando para cada acción, y zona muerta |
+| `player.json` | Sprite, tamaño, hitbox, movimiento, arma, disparo especial y reaparición del jugador |
+| `enemies.json` | Tamaño, color, hitbox, puntos, steering y estados de cada enemigo |
+| `base.json` | Cuerpo, núcleo, torretas y balas de las bases (ver [[Enemigos e IA\|Enemigos-e-IA]]) |
+| `spawner.json` | Margen fuera de la vista al que aparecen los enemigos |
+| `levels.json` y `levels/*.json` | Lista de niveles y cada nivel (ver [[Mundo y niveles\|Mundo-y-niveles]]) |
+| `world.json` | Tamaño del mundo y `viewport` de la cámara |
+| `stars.json` | Fondo de estrellas: cantidad, capas, colores y parpadeo |
+| `obstacles.json` | Rocas, rocas indestructibles y minas |
+| `minimap.json` | Posición, colores y parpadeo del minimapa |
+| `explosions.json` | Cuadros de la explosión y ráfaga del jugador |
+| `debug.json` | Modo de depuración: si está activo, fuente y texto de ayuda |
 | `pause.json` | Texto "JUEGO PAUSADO" de la pausa: posición, alineación y color |
 | `title.json` | Textos y menú de la escena de título: opciones con su `action`, colores y posición |
-| `instructions.json`, `credits.json` | Título, líneas de texto y ayuda de cada pantalla de texto |
+| `instructions.json`, `credits.json`, `defeat.json` | Título, líneas de texto y ayuda de cada pantalla de texto |
 
 ## Reglas
 

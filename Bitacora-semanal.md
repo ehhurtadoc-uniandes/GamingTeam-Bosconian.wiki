@@ -34,9 +34,10 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
 
 ### Maria Catalina Villacris
 
-- #7 Wraparound del mundo: world.json, wrap.py compartido y system_wraparound.
-- #6 Cámara que sigue al jugador, con dibujo por capas y área visible configurable.
-- Fondo de estrellas con colores, parpadeo y parallax (stars.json, CStar, system_starfield).
+- [#7](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/7) Wraparound del mundo: `world.json`, `wrap.py` compartido y `system_wraparound`.
+- [#6](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/6) Cámara que sigue al jugador, con dibujo por capas y área visible configurable.
+- [#10](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/10) Fondo de estrellas con colores, parpadeo y parallax (`stars.json`, `CStar`, `system_starfield`).
+- Los tres entraron a `main` en la semana 2, con el [PR #73](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/73). Diseño en [[Mundo y niveles|Mundo-y-niveles]].
 
 ### Esteban Leal — Motor y escenas
 
@@ -50,7 +51,12 @@ Cada integrante agrega sus avances en la semana correspondiente, con enlaces a i
 
 ### Decisiones y bloqueos
 
-- _Pendiente por registrar._
+- **División por áreas.** Se adoptó la propuesta de Catalina: Motor y escenas (Esteban), Jugador y combate (Valeria), Mundo y niveles (Catalina) y Enemigos e IA (Edwin). Cada issue tiene un área y exige wiki y bitácora para cerrarse.
+- **Estructura del módulo 4 como base.** El proyecto parte de la organización del curso: `src/ecs`, `src/create`, `src/engine` y configuración en `assets/cfg`.
+- **esper dentro del repo.** pygbag no lo instala desde PyPI, así que la versión web lo necesita en la carpeta `esper/`.
+- **Enemigos sobre un motor provisional.** Esteban no estuvo disponible los primeros días; Edwin avanzó el steering (#11) en una rama propia con un motor de prueba que nunca se subió, y lo conectó al motor real cuando llegó el [PR #58](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/58).
+- **Publicación desde el primer día.** El workflow de itch.io ([#8](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/8), [[Despliegue web|Despliegue-web]]) quedó listo en la semana 1, aunque se fusionó en la 2.
+- **Bloqueo:** el game loop (#2), el input (#5), la cámara (#6), el wraparound (#7) y las estrellas (#10) no alcanzaron a entrar a `main` en la semana 1. Entraron entre el 11 y el 14 de noviembre.
 
 ---
 
@@ -120,8 +126,47 @@ Afinar con el juego original los tiempos de reaparición, la invulnerabilidad y 
   - Estrellas que caen en los menús (`LC-EST-04`) y ronda elegida en `GameStateService.level_index`.
   - Pruebas en `tests/test_menu.py`.
 
+### Maria Catalina Villacris — Mundo y niveles
+
+- [#6](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/6), [#7](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/7) y [#10](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/10): cámara, wraparound y estrellas en `main` con el [PR #73](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/73) (14 de noviembre).
+- Revisión y merge del disparo doble de Valeria ([PR #80](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/80)).
+- Avance de obstáculos y minimapa, que entraron el 16 de noviembre (ver Semana 3).
+
+### Decisiones y bloqueos
+
+- **Ajustes de la retroalimentación de la semana 5** ([PR #75](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/75), Edwin, revisado por Esteban): delta variable con tope en lugar de delta fijo, `GameStateService` y `ConstantsService` en el Service Locator, y `CEnemy` en lugar de `CTagEnemy`. Tocó código de todas las áreas.
+- **PRs fusionados en ramas ya fusionadas.** Los PRs #61 y #66 no llegaron a `main`; se recuperaron con los PRs #67 y #75. Desde entonces se confirma que cada PR apunte a `main`.
+- **Edwin también revisó y corrigió la pausa de Esteban** ([PR #78](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/78): al reanudar solo vuelve lo que la pausa escondió, y el juego se pausa al perder el foco) y revisó y fusionó la escena de título ([PR #79](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/79)).
+- **Hito no cumplido.** La semana cerró sin "un nivel jugable de principio a fin": Jugador y combate no tuvo avances entre el 9 y el 15, y de las colisiones (#15) dependían la destrucción de bases (#21) y pasar de nivel (#26). El combate entró completo el 16 de noviembre.
+
 ## Semana 3 (16 al 22 de noviembre de 2026)
 
 ### Valeria Martínez — Jugador y combate
 - [#30](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/30)  Disparo especial de tres balas al frente y una atrás, LC-HAB-01 y LC-JUG-04 [PR #93](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/93): CSpecialShot, fan_directions en system_player_fire, create_special_shot_message, clave "special" en el JSON del nivel y bloque "special_shot" en player.json. Al empezar el nivel sale el mensaje de la habilidad. Pruebas en tests/test_special_shot.py.
 - [#41](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/41)  Bono: control con gamepad, LC-GPD-01 [PR #94](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/94): CGamepadBinding, GamepadService, create_gamepad_input, soporte de botones, stick y cruceta en system_input, y assets/cfg/gamepad.json. Usa los mismos comandos que el teclado, así que se puede cambiar entre teclado y mando sin problema. Pruebas en tests/test_gamepad.py.
+
+### Maria Catalina Villacris — Mundo y niveles
+
+- [#23](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/23) Obstáculos: rocas (10 puntos), minas animadas con explosión letal (20 puntos) y rocas indestructibles, `LC-OBS-01/02/03` ([PR #82](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/82)). Cantidades por nivel con semilla en el JSON del nivel y tipos en `obstacles.json`. Pendiente: que las rocas indestructibles se muevan y que los enemigos choquen con los obstáculos.
+- [#24](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/24) Minimapa con las bases y el jugador, `LC-MIN-01/02` ([PR #82](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/82)): `CMinimap`, `system_minimap` y `minimap.json`.
+- Formato del JSON de nivel en `docs/formato-niveles.md`, con `player_start` y `obstacles`.
+- Diseño en [[Mundo y niveles|Mundo-y-niveles]].
+
+### Edwin Hurtado — Enemigos e IA
+
+- Revisión, ajustes y merge de los PRs de otras áreas el 16 de noviembre. En cada uno hay un commit de Edwin además de los del autor:
+  - [PR #81](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/81) Colisiones (Valeria): docstrings y una prueba real del recorte del dibujo de hitbox.
+  - [PR #82](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/82) Obstáculos y minimapa (Catalina): mezcla con `main`, obstáculos con `CHitBox` y minimapa que respeta el wraparound.
+  - [PR #89](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/89) Explosiones (Valeria): revisión y merge.
+  - [PR #90](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/90) Muerte y vidas (Valeria): el obstáculo se destruye al chocar y el jugador reaparece en el inicio.
+  - [PR #91](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/91) Rebote (Valeria): el rebote se resuelve en varias pasadas para no dejar enemigos dentro de las bases.
+  - [PR #92](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/92) Sprite del jugador (Valeria, [#95](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/95)): cuadros en caché y lienzo validado.
+  - [PR #93](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/93) Disparo especial (Valeria): mezcla con `main` y pruebas con muerte y reaparición.
+  - [PR #94](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/94) Gamepad (Valeria): el mando no deja direcciones trabadas y solo responde el mando activo.
+- [[Auditoría de código, wiki y Project|Auditoria-codigo-wiki-proyecto]] (16 de noviembre): páginas [[Mundo y niveles|Mundo-y-niveles]] y [[Despliegue web|Despliegue-web]], secciones de bases y torretas en [[Enemigos e IA|Enemigos-e-IA]] y del sprite en [[Jugador y combate|Jugador-y-combate]], lista de chequeo marcada contra el código y tablero del Project al día.
+
+### Decisiones y bloqueos
+
+- **Falta cerrar el ciclo del nivel.** El combate está completo, pero las balas del jugador todavía no destruyen enemigos ni bases, no se pasa de nivel y no hay victoria. Es la prioridad de la semana: [#96](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/96), [#21](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/21), [#26](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/26), [#36](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/36) y [#37](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/37).
+- **Un issue se cierra cuando su PR está en `main` y su wiki está escrita**, no al abrir el PR. Varios issues se cerraron antes de fusionar y otros quedaron abiertos con el código ya en `main`; la auditoría los dejó al día.
+- **Las revisiones se reparten.** Edwin revisó ocho PRs en un día; los PRs de Edwin los revisan Esteban o Catalina.

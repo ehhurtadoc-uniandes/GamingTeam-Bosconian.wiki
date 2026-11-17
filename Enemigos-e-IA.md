@@ -1,6 +1,6 @@
 # Enemigos e IA
 
-Cómo se mueven y deciden los enemigos I, P y E. Cubre el prototipo de steering ([#11](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/11), `LC-ENE-02`, `OBJB-03`) y los tipos de enemigo con patrón State ([#18](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/18), `LC-TEN-01` a `LC-TEN-03`, `OBJ-08`).
+Cómo se mueven y deciden los enemigos I, P y E. Cubre el prototipo de steering ([#11](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/11), `LC-ENE-02`, `OBJB-03`) y los tipos de enemigo con patrón State ([#18](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/18), `LC-TEN-01` a `LC-TEN-03`, `OBJ-08`), el spawner (#28), las bases (#19) y las torretas (#20).
 
 La idea central es separar **qué** hace un enemigo de **cómo** se mueve:
 
@@ -138,6 +138,75 @@ Ejemplo, en `assets/cfg/levels/level_test.json`:
 
 El spawner ya tiene lo que necesitan las alertas: en VERDE se pone `active = False`; en AMARILLA, `active = True` con `rate_multiplier = 1`; en ROJA, `rate_multiplier = 2`.
 
+## Bases (#19)
+
+Cubre [#19](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/19): `LC-BAS-02`, `LC-BAS-03`, `LC-BAS-04` y `RF-09.1`/`RF-09.3` ([PR #69](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/69)).
+
+Una base son **ocho entidades**: el cuerpo, seis torretas y el núcleo. Cada pieza tiene su `CTransform`, su `CSurface` y su `CHitBox`, para que se pueda destruir por separado (#21).
+
+| Pieza | Archivo | Qué es |
+| --- | --- | --- |
+| `CBase(orientation, turrets, core)` | `src/ecs/components/c_base.py` | Va en el cuerpo y relaciona la base con sus seis torretas y su núcleo |
+| `BaseOrientation` | `src/ecs/components/c_base.py` | `HORIZONTAL` o `VERTICAL` |
+| `CTagBase`, `CTagBaseTurret`, `CTagBaseCore` | `src/ecs/components/tags/c_tag_base.py` | Identifican el cuerpo, cada torreta y el núcleo |
+| `create_bases(world, base_info, level_info)` | `src/create/prefab_base.py` | Crea todas las bases de `level_info["bases"]` |
+| `create_base(world, base_info, center, orientation)` | `src/create/prefab_base.py` | Crea una base con centro en `center` |
+| `rotate_offset`, `parse_orientation` | `src/create/prefab_base.py` | Rotación de la disposición y validación del texto del JSON |
+
+El **nivel** dice dónde va cada base y cómo está orientada:
+
+```json
+"bases": [
+  { "pos": { "x": 56, "y": 48 }, "orientation": "horizontal" },
+  { "pos": { "x": 204, "y": 150 }, "orientation": "vertical" }
+]
+```
+
+`assets/cfg/base.json` dice cómo es una base: tamaño y color (o `image`) de `body`, `core` y `turret`, la `hitbox` de cada pieza y los seis `turret_offsets` respecto al centro.
+
+### Decisiones de diseño
+
+- **`base.json` describe la base horizontal; la vertical es la misma rotada 90°.** `rotate_offset` convierte `(x, y)` en `(-y, x)` y los sprites y las hitbox giran igual. Así no hay dos disposiciones que mantener.
+- **La orientación queda guardada en `CBase`**, porque marca por dónde es vulnerable el núcleo (#21).
+- **`CBase.turrets` es una lista de entidades.** #21 quita cada torreta al destruirla y destruye la base cuando la lista queda vacía.
+- **Ninguna pieza tiene `CVelocity`**, así que los sistemas de movimiento y de steering no las tocan (`LC-BAS-02`).
+- **Los errores de configuración se detectan al cargar el nivel**, con un mensaje que dice qué archivo y qué base: una orientación inválida, o un `turret_offsets` que no tenga seis entradas.
+- **Mientras no haya sprites se dibujan rectángulos de color.** Con `image` en `base.json` se usa el sprite sin cambiar código.
+
+## Torretas (#20)
+
+Cubre [#20](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/20): `LC-BAS-05` y `LC-BAS-05.1` ([PR #70](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/70)).
+
+| Pieza | Archivo | Qué es |
+| --- | --- | --- |
+| `CTurret` y `TurretState` | `src/ecs/components/c_turret.py` | Estado (`CLOSED` u `OPEN`), distancia de activación, intervalo propio, tiempo para el próximo disparo y el aspecto en cada estado |
+| `system_turret(world, delta_time, player_center, bullet_info, world_size)` | `src/ecs/systems/s_turret.py` | Abre o cierra cada torreta según la distancia al jugador y dispara las abiertas |
+| `create_turret_bullet` | `src/create/prefab_bullet.py` | Bala pequeña hacia el jugador, con `CLifetime` y capa `ENEMY_BULLET` |
+| `system_enemy_bullet_collision` | `src/ecs/systems/s_enemy_bullet_collision.py` | Un enemigo que toca una bala de torreta muere, con explosión, y la bala se borra |
+
+Configuración en `base.json`:
+
+| Clave | Qué es |
+| --- | --- |
+| `turret.activation_distance` | Distancia a la que la torreta se abre (90 px) |
+| `turret.fire_interval` | Rango `min`/`max` del que cada torreta sortea su intervalo (1,2 a 2,4 s) |
+| `turret.open_color` u `open_image` | Aspecto de la torreta abierta |
+| `bullet` | Tamaño, color, velocidad (90 px/s) y vida (2 s) de la bala |
+
+### Decisiones de diseño
+
+- **Cada torreta sortea su intervalo y un desfase inicial**, para que las seis no disparen a la vez (`LC-BAS-05`, "a diferentes intervalos").
+- **El reloj solo corre con la torreta abierta.** Al acercarse, el jugador no recibe una ráfaga acumulada.
+- **La distancia se mide con wraparound** (`wrapped_delta`), igual que el steering: una torreta junto al borde ve al jugador del otro lado.
+- **`system_turret` va antes de `system_movement`**, para que la bala nueva avance en el mismo frame.
+- **Las balas atraviesan las bases** porque solo se cruzan las capas `ENEMY_BULLET` y `ENEMY`. Un enemigo muerto por una torreta no da puntos: no lo derribó el jugador.
+- **El choque de estas balas con el jugador** lo resuelve `system_player_death`, del área de [[Jugador y combate|Jugador-y-combate]].
+
+### Pendiente en las bases
+
+- Destrucción de torretas y de la base, y su puntaje (`LC-BAS-01`, `LC-BAS-07`): [#21](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/21). Hoy las balas del jugador atraviesan las bases.
+- Núcleo que se abre y lanza enemigos E (`LC-BAS-06`): [#27](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/27).
+
 ## Configuración: `assets/cfg/enemies.json`
 
 Una entrada por tipo (`I`, `P`, `E`):
@@ -162,6 +231,8 @@ Valores actuales:
 
 - `tests/test_steering.py`: funciones puras, límites de `max_speed` y `max_force`, giro progresivo, wraparound, wander con semilla y giro con rapidez constante.
 - `tests/test_enemy_spawner.py`: elección de tipo por peso, posición fuera de la vista (también cerca de los bordes del mundo), retraso inicial, intervalo, tope de vivos, `active`, `rate_multiplier`, `wander_scale`, errores de configuración y que el nivel de prueba haga aparecer enemigos.
+- `tests/test_base.py`: creación desde el JSON del nivel, seis torretas y núcleo, rotación de la base vertical, que no se mueven y errores de configuración.
+- `tests/test_turret.py`: apertura y cierre por distancia (también cruzando el borde), intervalos distintos, balas hacia el jugador y enemigos que mueren con ellas.
 - `tests/test_enemy_state.py`: transiciones de cada tipo, pesos al cambiar de estado, borrado por distancia y por tiempo (también cruzando el borde), huida, `wander_scale` sin modificar la configuración cargada, y que las velocidades superen la del jugador.
 
 ```
