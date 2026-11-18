@@ -142,7 +142,7 @@ El spawner ya tiene lo que necesitan las alertas: en VERDE se pone `active = Fal
 
 Cubre [#19](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/19): `LC-BAS-02`, `LC-BAS-03`, `LC-BAS-04` y `RF-09.1`/`RF-09.3` ([PR #69](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/69)).
 
-Una base son **ocho entidades**: el cuerpo, seis torretas y el núcleo. Cada pieza tiene su `CTransform`, su `CSurface` y su `CHitBox`, para que se pueda destruir por separado (#21).
+Una base son **ocho entidades**: el cuerpo, seis torretas y el núcleo. Cada pieza tiene su `CTransform`, su `CSurface` y su `CHitBox`, para que se pueda destruir por separado (ver [Destrucción de bases](#destrucción-de-bases-21)).
 
 | Pieza | Archivo | Qué es |
 | --- | --- | --- |
@@ -162,13 +162,13 @@ El **nivel** dice dónde va cada base y cómo está orientada:
 ]
 ```
 
-`assets/cfg/base.json` dice cómo es una base: tamaño y color (o `image`) de `body`, `core` y `turret`, la `hitbox` de cada pieza y los seis `turret_offsets` respecto al centro.
+`assets/cfg/base.json` dice cómo es una base: tamaño y color (o `image`) de `body`, `core` y `turret`, la `hitbox` de cada pieza, los seis `turret_offsets` respecto al centro y los puntos de cada pieza (`points`, desde #21).
 
 ### Decisiones de diseño
 
 - **`base.json` describe la base horizontal; la vertical es la misma rotada 90°.** `rotate_offset` convierte `(x, y)` en `(-y, x)` y los sprites y las hitbox giran igual. Así no hay dos disposiciones que mantener.
 - **La orientación queda guardada en `CBase`**, porque marca por dónde es vulnerable el núcleo (#21).
-- **`CBase.turrets` es una lista de entidades.** #21 quita cada torreta al destruirla y destruye la base cuando la lista queda vacía.
+- **`CBase.turrets` es una lista de entidades.** Al destruir una torreta se quita de la lista, y la base cae cuando la lista queda vacía (#21).
 - **Ninguna pieza tiene `CVelocity`**, así que los sistemas de movimiento y de steering no las tocan (`LC-BAS-02`).
 - **Los errores de configuración se detectan al cargar el nivel**, con un mensaje que dice qué archivo y qué base: una orientación inválida, o un `turret_offsets` que no tenga seis entradas.
 - **Mientras no haya sprites se dibujan rectángulos de color.** Con `image` en `base.json` se usa el sprite sin cambiar código.
@@ -202,9 +202,53 @@ Configuración en `base.json`:
 - **Las balas atraviesan las bases** porque solo se cruzan las capas `ENEMY_BULLET` y `ENEMY`. Un enemigo muerto por una torreta no da puntos: no lo derribó el jugador.
 - **El choque de estas balas con el jugador** lo resuelve `system_player_death`, del área de [[Jugador y combate|Jugador-y-combate]].
 
+## Destrucción de bases (#21)
+
+Cubre [#21](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/21): `LC-BAS-01`, `LC-BAS-07`, `LC-BAS-07.1` y `LC-BAS-07.2` ([PR #97](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/97)).
+
+Las balas del jugador destruyen las bases de dos formas:
+
+- **Torreta por torreta.** Una bala que toca una torreta la destruye con explosión, se borra y suma 200. La torreta sale de `CBase.turrets`. Con la sexta cae la base entera y se suman 1500 más: 2700 por base (`LC-BAS-07.1`).
+- **Un disparo al núcleo.** Si la bala viaja sobre todo a lo largo del eje de la base, la base cae completa y suma 1500. Las torretas que quedaban explotan, pero no suman (`LC-BAS-07.2`). Con otro rumbo, la bala se gasta sin dañar nada.
+
+| Pieza | Archivo | Qué es |
+| --- | --- | --- |
+| `CBasePart(base)` | `src/ecs/components/c_base_part.py` | Va en cada torreta y en el núcleo y apunta al cuerpo de su base |
+| `system_player_bullet_base(world, points_info, world_size)` | `src/ecs/systems/s_base_destruction.py` | Cruza `PLAYER_BULLET` con `BASE_CORE` y `BASE_TURRET`, decide qué pieza cae y suma el puntaje |
+| `heading_hits_core(velocity, orientation)` | `src/ecs/systems/s_base_destruction.py` | Dice si el rumbo de la bala vale contra el núcleo |
+| `hit_turret(world, turret, points_info)` | `src/ecs/systems/s_base_destruction.py` | Destruye una torreta y, si era la última, la base |
+| `destroy_base(world, base, points_info)` | `src/ecs/systems/s_base_destruction.py` | Borra el cuerpo, el núcleo y las torretas que queden, cada pieza con su explosión, y devuelve el premio de la base |
+
+Configuración en `base.json`:
+
+| Clave | Qué es |
+| --- | --- |
+| `points.turret` | Puntos por torreta (200) |
+| `points.base` | Puntos por la base (1500) |
+| `turret_offsets` | Seis torretas en hexágono con vértices arriba y abajo: `(0, -20)`, `(±17, -10)`, `(±17, 10)` y `(0, 20)` |
+
+### Decisiones de diseño
+
+- **Las torretas dejan libre el eje de la base.** Con la disposición anterior, las torretas en `(±26, 0)` tapaban el eje horizontal, y una bala chocaba con ellas antes de llegar al núcleo. El hexágono deja un corredor libre hasta el núcleo en las dos orientaciones. Una prueba lo verifica con los `turret_offsets` reales de `base.json`.
+- **El núcleo depende del rumbo de la bala, no de la cara por la que entró.** En una base horizontal vale `|vel.x| > |vel.y|`, y en una vertical `|vel.y| > |vel.x|`. El sentido da igual. Una diagonal exacta o una velocidad cero no valen. Como el corredor está libre, una bala con ese rumbo solo llega al núcleo por el eje.
+- **El núcleo es vulnerable en cualquier estado de su animación.** Si [#27](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/27) quiere cambiarlo, tiene que cambiar este contrato y sus pruebas.
+- **`CBasePart` lleva de la pieza a su base sin buscar en todas las `CBase`.**
+- **Cada bala afecta a una sola pieza**, con una prioridad fija si en el mismo paso solapa varias:
+  1. El núcleo, si el rumbo vale.
+  2. La torreta cuyo centro está más cerca del centro de la bala. Si hay empate, la de menor id.
+  3. El núcleo con un rumbo que no vale: la bala solo se gasta.
+
+  La prioridad no depende del orden en que se crearon las entidades.
+- **Nada suma dos veces.** Antes de cada reacción se comprueba con `entity_exists` que la bala y la pieza sigan vivas, como en `system_player_bullet_obstacle`. `destroy_base` es idempotente: si la base ya cayó en este paso, devuelve 0 y no crea más explosiones. Si una bala destruye la última torreta y otra acierta al núcleo en el mismo paso, el premio de la base se suma una vez. Si todas las piezas que tocaba una bala ya cayeron en este paso, esa bala no se gasta.
+- **Funciona con bases partidas por el borde del mundo**, porque usa `system_collision` y `wrapped_delta` con `world_size`.
+- **Solo las balas del jugador destruyen bases**, incluidas las del disparo especial (#30). Las balas de torreta, las minas y los choques del jugador no les hacen nada.
+- **Orden en `PlayScene.do_update`.** El sistema va después de `system_player_bullet_obstacle`, para que una bala ya gastada en un obstáculo no dañe la base, y antes de `system_score_hud` y `system_minimap`. Cuando entre [#96](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/96), también tiene que ir después de su sistema.
+- **`delete_entity` es diferido.** Una base destruida deja de disparar, de verse en el minimapa y de hacer rebotar enemigos a más tardar en el paso siguiente. El código que cuente bases vivas ([#26](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/26)) tiene que filtrar con `entity_exists`.
+
+Pruebas en `tests/test_base_destruction.py`.
+
 ### Pendiente en las bases
 
-- Destrucción de torretas y de la base, y su puntaje (`LC-BAS-01`, `LC-BAS-07`): [#21](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/21). Hoy las balas del jugador atraviesan las bases.
 - Núcleo que se abre y lanza enemigos E (`LC-BAS-06`): [#27](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/27).
 
 ## Configuración: `assets/cfg/enemies.json`

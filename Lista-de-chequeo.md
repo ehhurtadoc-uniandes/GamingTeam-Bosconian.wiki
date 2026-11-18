@@ -169,7 +169,7 @@ El juego tiene tres niveles de alerta en cada nuevo nivel.
 
 ### Bases
 
-- [ ] `LC-BAS-01` Puntaje: base 1500, torres 200
+- [x] `LC-BAS-01` Puntaje: base 1500, torres 200
 - [x] `LC-BAS-02` Las bases están quietas en el mundo, con su posición y orientación definidas anteriormente en el config. de nivel
 - [x] `LC-BAS-03` Desplegadas en modo horizontal o vertical (esto marca la dirección de la vulnerabilidad del núcleo)
 - [x] `LC-BAS-04` Conformadas por seis torretas y un "núcleo"
@@ -177,9 +177,9 @@ El juego tiene tres niveles de alerta en cada nuevo nivel.
   - [x] `LC-BAS-05.1` Los enemigos pueden chocar contra estas balas
 - [ ] `LC-BAS-06` El núcleo se puede abrir y cerrar. Al abrirse, dispara un enemigo tipo E
   - [ ] `LC-BAS-06.1` Esto depende de la dificultad del nivel. En algunos niveles está siempre abierto y no dispara. En otros se abre y cierra y dispara
-- [ ] `LC-BAS-07` Se destruye de dos formas:
-  - [ ] `LC-BAS-07.1` Al eliminar las seis torretas
-  - [ ] `LC-BAS-07.2` Con un único disparo al núcleo
+- [x] `LC-BAS-07` Se destruye de dos formas:
+  - [x] `LC-BAS-07.1` Al eliminar las seis torretas
+  - [x] `LC-BAS-07.2` Con un único disparo al núcleo
 
 ### ⭐ Ataques en formación
 

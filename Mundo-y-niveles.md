@@ -120,7 +120,7 @@ Los tipos (imágenes, puntos, margen de la hitbox, animación y explosión) est�
 **Por qué así**
 
 - **Se reutiliza una sola superficie**; no se crea una nueva en cada frame.
-- **Las bases salen de `CTagBase`.** Cuando una base se destruya (#21), deja de existir y desaparece del minimapa sin código extra.
+- **Las bases salen de `CTagBase`.** Cuando una base se destruye (#21), deja de existir y desaparece del minimapa sin código extra.
 - **El borde del mundo es el borde del minimapa** (`LC-MIN-02`): `to_minimap` envuelve la posición antes de escalarla.
 
 **Pendiente:** los ataques en formación (`LC-MIN-01`) aparecerán cuando exista ese bono (#51).
