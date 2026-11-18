@@ -165,6 +165,12 @@ Afinar con el juego original los tiempos de reaparición, la invulnerabilidad y 
   - [PR #94](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/94) Gamepad (Valeria): el mando no deja direcciones trabadas y solo responde el mando activo.
 - [[Auditoría de código, wiki y Project|Auditoria-codigo-wiki-proyecto]] (16 de noviembre): páginas [[Mundo y niveles|Mundo-y-niveles]] y [[Despliegue web|Despliegue-web]], secciones de bases y torretas en [[Enemigos e IA|Enemigos-e-IA]] y del sprite en [[Jugador y combate|Jugador-y-combate]], lista de chequeo marcada contra el código y tablero del Project al día.
 
+### Esteban Leal — Motor y escenas
+
+- [#35](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/35) Menú de opciones en la pausa, `LC-ESC-04.3.5` ([PR #98](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/98)): CONTINUAR, INSTRUCCIONES, CREDITOS y SALIR AL TITULO con el mismo `CMenu` del título; instrucciones y créditos dentro de la partida (estado `PAUSED_INFO`), `CTagPauseOverlay`, y una tecla cambia la pausa una sola vez por evento. Pruebas en `tests/test_pause.py`.
+- Revisión y aprobación del [PR #97](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/97) de Edwin (destrucción de bases).
+- Se detectó que `test_el_nivel_de_prueba_hace_aparecer_enemigos_con_el_tiempo` (spawner) falla al azar en `main` (1 de 8 corridas); avisado en el PR #98.
+
 ### Decisiones y bloqueos
 
 - **Falta cerrar el ciclo del nivel.** El combate está completo, pero las balas del jugador todavía no destruyen enemigos ni bases, no se pasa de nivel y no hay victoria. Es la prioridad de la semana: [#96](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/96), [#21](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/21), [#26](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/26), [#36](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/36) y [#37](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/37).

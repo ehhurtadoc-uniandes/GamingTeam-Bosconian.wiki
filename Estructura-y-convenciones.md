@@ -133,15 +133,17 @@ else:
 
 ## Pausa
 
-La escena de juego tiene un estado `PlayState` (patrón State): `PLAYING` o `PAUSED`. **P** o **Escape** (acción `PAUSE`) cambian de uno a otro (`LC-ESC-04.3`).
+La escena de juego tiene un estado `PlayState` (patrón State): `PLAYING`, `PAUSED` (menú de pausa) o `PAUSED_INFO` (instrucciones o créditos dentro de la pausa). **P**, **Escape** o **Start** (acción `PAUSE`) pausan y reanudan (`LC-ESC-04.3`).
 
-- **Qué se congela**: en `PAUSED`, `PlayScene.do_update` solo llama a `system_star_blink`. Nada se mueve, las torretas no disparan y el spawner no crea enemigos. Las estrellas brillan quietas.
+- **Qué se congela**: en pausa, `PlayScene.do_update` solo llama a `system_star_blink`. Nada se mueve, las torretas no disparan y el spawner no crea enemigos. Las estrellas brillan quietas.
 - **Qué se esconde**: `system_pause_visibility` agrega `CTagHidden` a todo lo del mundo (jugador, enemigos, bases, balas), y `system_rendering` no dibuja lo que tiene ese tag. El fondo (`CTagBackground`) y la interfaz (`CTagUI`) se quedan, salvo la interfaz con `CTagHideOnPause`, como el minimapa.
 - **Por qué con un tag**: las entidades no se borran, así que al reanudar todo sigue exactamente donde estaba, sin guardar ni reconstruir nada.
-- **Texto**: "JUEGO PAUSADO" sale de `assets/cfg/pause.json` y se crea con `create_interface_text` (`prefab_text.py`).
-- **Input en pausa**: solo cuentan `PAUSE` y las flechas. Las flechas se registran para que, al reanudar, la nave salga en la dirección que se mantiene presionada.
+- **Menú de pausa** (`LC-ESC-04.3.5`): "JUEGO PAUSADO" y las opciones CONTINUAR, INSTRUCCIONES, CREDITOS y SALIR AL TITULO, definidas en `assets/cfg/pause.json`. Usa el mismo `CMenu` que el título (ver *Menús*). Instrucciones y créditos se muestran dentro de la partida con las líneas de `instructions.json` y `credits.json`, sin perderla; aceptar, volver o pausa regresan al menú.
+- **`CTagPauseOverlay`**: marca los textos de la pausa. Al cambiar de pantalla o al reanudar se borra todo lo que lo tiene.
+- **Input en pausa**: cuentan los comandos del menú, `PAUSE` y las flechas. Las flechas se registran para que, al reanudar, la nave salga en la dirección que se mantiene presionada; el disparo y la depuración se ignoran.
+- **Una tecla, una cosa**: Escape es `PAUSE` y `MENU_BACK`, y Z es `PLAYER_FIRE` y `MENU_ACCEPT`. Cuando una tecla cambia la pausa, los demás comandos de esa tecla en el mismo evento se ignoran (`_consumed_key`), así un toque no reanuda y dispara a la vez.
 
-Si algo debe seguir funcionando en pausa, se llama en la rama `PAUSED` de `PlayScene.do_update`. Si un elemento de interfaz debe desaparecer en pausa, se le agrega `CTagHideOnPause`.
+Si algo debe seguir funcionando en pausa, se llama en la rama de pausa al inicio de `PlayScene.do_update`. Si un elemento de interfaz debe desaparecer en pausa, se le agrega `CTagHideOnPause`.
 
 ## Service Locator
 
