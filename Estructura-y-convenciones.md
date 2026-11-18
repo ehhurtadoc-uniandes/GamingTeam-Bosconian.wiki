@@ -131,9 +131,21 @@ else:
     self.switch_scene("game_over")  # #37
 ```
 
+## Inicio de nivel (BLAST OFF)
+
+La escena de juego arranca en el estado `PlayState.STARTING` (`LC-ESC-04.2`). Durante `duration` segundos se ve "BLAST OFF!", suena su sonido y nada se mueve: no aparecen enemigos, las torretas no disparan y el jugador queda quieto. Las estrellas brillan y el HUD y el minimapa se ven desde el principio. Al terminar, el estado pasa a `PLAYING`.
+
+- **Configuración**: `assets/cfg/blast_off.json` (duración, texto y sonido).
+- **Input**: no se dispara ni se pausa. Las flechas se registran para que la nave salga en la dirección que se mantiene presionada.
+- **`skip_blast_off()`**: termina el inicio de inmediato. **Las pruebas que usan `PlayScene` lo llaman después de `start()`**; también sirve para el modo trampa (#40).
+
+## Sonidos
+
+Los sonidos van en `assets/snd/` en formato `.ogg` (el que funciona en web) y se reproducen con `ServiceLocator.sounds_service.play(ruta)`, con la ruta tomada del JSON. Si no hay dispositivo de audio (navegador antes del primer clic, pruebas), `play` no hace nada en vez de fallar.
+
 ## Pausa
 
-La escena de juego tiene un estado `PlayState` (patrón State): `PLAYING`, `PAUSED` (menú de pausa) o `PAUSED_INFO` (instrucciones o créditos dentro de la pausa). **P**, **Escape** o **Start** (acción `PAUSE`) pausan y reanudan (`LC-ESC-04.3`).
+La escena de juego tiene un estado `PlayState` (patrón State): `STARTING` (BLAST OFF), `PLAYING`, `PAUSED` (menú de pausa) o `PAUSED_INFO` (instrucciones o créditos dentro de la pausa). **P**, **Escape** o **Start** (acción `PAUSE`) pausan y reanudan (`LC-ESC-04.3`).
 
 - **Qué se congela**: en pausa, `PlayScene.do_update` solo llama a `system_star_blink`. Nada se mueve, las torretas no disparan y el spawner no crea enemigos. Las estrellas brillan quietas.
 - **Qué se esconde**: `system_pause_visibility` agrega `CTagHidden` a todo lo del mundo (jugador, enemigos, bases, balas), y `system_rendering` no dibuja lo que tiene ese tag. El fondo (`CTagBackground`) y la interfaz (`CTagUI`) se quedan, salvo la interfaz con `CTagHideOnPause`, como el minimapa.
@@ -186,6 +198,7 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 | `explosions.json` | Cuadros de la explosión y ráfaga del jugador |
 | `debug.json` | Modo de depuración: si está activo, fuente y texto de ayuda |
 | `pause.json` | Texto "JUEGO PAUSADO" de la pausa: posición, alineación y color |
+| `blast_off.json` | Inicio de nivel: duración, texto "BLAST OFF!" y ruta del sonido |
 | `title.json` | Textos y menú de la escena de título: opciones con su `action`, colores y posición |
 | `instructions.json`, `credits.json`, `defeat.json` | Título, líneas de texto y ayuda de cada pantalla de texto |
 

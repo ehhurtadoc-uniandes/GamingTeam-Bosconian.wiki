@@ -168,6 +168,7 @@ Afinar con el juego original los tiempos de reaparición, la invulnerabilidad y 
 ### Esteban Leal — Motor y escenas
 
 - [#35](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/35) Menú de opciones en la pausa, `LC-ESC-04.3.5` ([PR #98](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/98)): CONTINUAR, INSTRUCCIONES, CREDITOS y SALIR AL TITULO con el mismo `CMenu` del título; instrucciones y créditos dentro de la partida (estado `PAUSED_INFO`), `CTagPauseOverlay`, y una tecla cambia la pausa una sola vez por evento. Pruebas en `tests/test_pause.py`.
+- [#34](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/34) Inicio de nivel con "BLAST OFF!", `LC-ESC-04.2` ([PR #99](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/99), después de #98): estado `STARTING`, `blast_off.json` y primer sonido del proyecto (`assets/snd/blast_off.ogg`). `skip_blast_off()` para las pruebas y el modo trampa; se agregó en las pruebas de `PlayScene` de todas las áreas. Pruebas en `tests/test_blast_off.py`.
 - Revisión y aprobación del [PR #97](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/97) de Edwin (destrucción de bases).
 - Se detectó que `test_el_nivel_de_prueba_hace_aparecer_enemigos_con_el_tiempo` (spawner) falla al azar en `main` (1 de 8 corridas); avisado en el PR #98.
 
