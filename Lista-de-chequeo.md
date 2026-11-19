@@ -156,9 +156,9 @@ El juego tiene tres niveles de alerta en cada nuevo nivel.
 
 ### Tipos de enemigos
 
-- [ ] `LC-TEN-01` **Tipo I** (50 puntos): persiguen y se van después de un rato — 🟡 *Parcial: el comportamiento está; las balas del jugador aún no destruyen enemigos, así que no dan puntos*
-- [ ] `LC-TEN-02` **Tipo P** (60 puntos): persiguen pero rápidamente se vuelven aleatorios — 🟡 *Parcial: el comportamiento está; aún no da puntos*
-- [ ] `LC-TEN-03` **Tipo E** (70 puntos): van derecho, rápido, y no se desvían — 🟡 *Parcial: el comportamiento está; aún no da puntos*
+- [x] `LC-TEN-01` **Tipo I** (50 puntos): persiguen y se van después de un rato
+- [x] `LC-TEN-02` **Tipo P** (60 puntos): persiguen pero rápidamente se vuelven aleatorios
+- [x] `LC-TEN-03` **Tipo E** (70 puntos): van derecho, rápido, y no se desvían
 - [ ] `LC-TEN-04` Salen del núcleo de las bases cuando están abiertas (se abren y cierran)
 - [ ] `LC-TEN-05` ⭐ ***O en formación***
 - [ ] `LC-TEN-06` ⭐ ***Tipo espía***

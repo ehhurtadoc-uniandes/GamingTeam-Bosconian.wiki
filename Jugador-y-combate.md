@@ -200,6 +200,32 @@ Ninguna nueva. Usa las `hitbox` de enemigos y bases ya definidas en `enemies.jso
 - **Varias pasadas por paso.** Separar una pareja puede meter a un enemigo en otro o en una base que no estaban en la lista de choques. Por eso el sistema vuelve a detectar y separar hasta que no queda solape, con un máximo de 4 pasadas (`MAX_PASSES`). Las bases se resuelven al final de cada pasada, así un enemigo nunca termina el paso dentro de una base. Con muchos enemigos amontonados puede quedar un solape mínimo entre ellos, que se corrige en los pasos siguientes.
 - **El rebote es momentáneo.** El steering de los enemigos vuelve a girarlos hacia el jugador, a la tasa que define `max_force`.
 
+# Balas del jugador contra enemigos (LC-TEN-01, LC-TEN-02, LC-TEN-03)
+
+Una bala del jugador que toca a un enemigo I, P o E lo destruye con explosión, se borra y suma los puntos del tipo: 50, 60 o 70 ([#96](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/96)).
+
+## Sistemas (`src/ecs/systems/s_player_bullet_enemy.py`)
+
+| Sistema | Qué hace |
+| --- | --- |
+| `system_player_bullet_enemy` | Pide a `system_collision` el par de capas `PLAYER_BULLET` y `ENEMY`. Por cada choque llama a `destroy_with_explosion` con el enemigo, borra la bala y suma `CEnemy.points` con `game_state_service.add_score`, que también actualiza el HI-SCORE. |
+
+No agrega componentes: usa `CHitBox`, `CEnemy` y las funciones de explosiones.
+
+## Configuración
+
+Ninguna nueva. Los puntos de cada tipo ya estaban en `points` de `enemies.json`.
+
+## Por qué se diseñó así
+
+- **Solo se conectaron piezas que ya existían.** Las capas, `CEnemy.points`, `destroy_with_explosion` y `add_score` estaban en `main`; faltaba el sistema que cruzara la bala con el enemigo.
+- **Un sistema propio y no dentro del de obstáculos o bases.** Cada sistema de colisión de la bala se ocupa de un tipo de blanco, como `system_player_bullet_obstacle` y `system_player_bullet_base`.
+- **Una bala mata a un solo enemigo y un enemigo da puntos una vez.** `delete_entity` deja `entity_exists` en `False` en el acto, así que una bala o un enemigo ya gastados en el paso se saltan.
+- **Solo este sistema da puntos por enemigos.** Las balas de torreta (`system_enemy_bullet_collision`) y las minas (`system_mine_blast`) los matan sin sumar, porque no los mató el jugador.
+- **Orden en `PlayScene`.** Corre después de las balas de torreta, para que un enemigo que ya mató una torreta no dé puntos, y de los obstáculos, para que una bala ya gastada en uno no mate a un enemigo. Corre antes de `system_player_bullet_base`: una bala que toca a la vez un enemigo y una pieza de base se gasta en el enemigo, que es el que se mueve y está más cerca del jugador. Y antes de la muerte del jugador: si la bala mata al enemigo que lo tocaba, el jugador sobrevive.
+- **Se comparan las hitbox con `world_size`**, así la bala alcanza a un enemigo al otro lado del borde del mundo.
+- **La explosión conserva la velocidad del enemigo** (LC-COL-06), porque usa `destroy_with_explosion`.
+
 # Disparo especial: tres balas al frente y una atrás (LC-HAB-01, LC-JUG-04)
 
 Si el nivel da la habilidad especial, el jugador dispara con Z cuatro balas: tres al frente, abiertas en abanico, y una atrás. Sin la habilidad dispara dos (una al frente y una atrás). Al empezar el nivel aparece un mensaje que avisa de la habilidad.
