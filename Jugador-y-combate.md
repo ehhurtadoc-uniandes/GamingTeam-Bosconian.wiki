@@ -142,7 +142,7 @@ El jugador oculto usa `CTagHidden`, que ya existía y `system_rendering` respeta
 | `kill_player` | Crea las explosiones del jugador, descuenta una vida, añade `CPlayerDead` y `CTagHidden`, y pone en cero su velocidad. |
 | `system_player_respawn` | Cuenta el retraso. Al terminar, el jugador reaparece en el mismo lugar con velocidad cero, y empieza su invulnerabilidad. Devuelve `True` si era el fin de la partida. |
 | `system_player_invulnerability` | Hace parpadear al jugador y, al terminar el tiempo, lo vuelve vulnerable. |
-| `is_vulnerable` | `True` si el jugador existe y no está muerto ni es invulnerable. |
+| `is_vulnerable` | `True` si el jugador existe y no está muerto ni es invulnerable, y la trampa de invencibilidad (#40) no está activa. |
 
 `system_player_acceleration` y `system_player_fire` ignoran al jugador que tiene `CPlayerDead`. `PlayScene` cambia a la escena `defeat` cuando `system_player_respawn` devuelve `True`.
 

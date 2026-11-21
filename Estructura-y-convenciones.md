@@ -175,7 +175,9 @@ Atajos para ver rápido todo el juego (`LC-EG-04`). La tabla de teclas está en 
 - **`CheatsService`** (`ServiceLocator.cheats_service`): guarda qué trampas están activas. Vive en el Service Locator para que una trampa siga activa al cambiar de nivel, reaparecer o continuar. `enabled` sale de `cheats.json`; si es `false`, ninguna trampa funciona.
 - **Comandos**: cada trampa es un comando `CHEAT_*` de `input.json`. `ConstantsService.cheat_commands` dice qué trampa corresponde a cada comando.
 - **Acciones**: `PlayScene._cheat_actions` relaciona cada trampa con el método que la aplica. Solo funcionan durante la partida (no en pausa ni en el BLAST OFF).
-- **Aviso**: `_show_cheat_message` muestra unos segundos el texto de la trampa, sacado de `cheats.json`.
+- **Aviso**: `_show_cheat_message` muestra unos segundos el texto de la trampa, sacado de `cheats.json`. Se ve un solo aviso a la vez: el nuevo borra el anterior (`_cheat_message`), para que dos trampas seguidas no dejen textos encimados.
+- **Siguiente ronda (N)**: el cambio de escena borra el mundo, así que el aviso "RONDA n" se guarda en `_pending_cheat_message` y lo muestra `do_create` en la ronda nueva. Con el jugador muerto (`CPlayerDead`) la trampa no hace nada: sin vidas de reserva, saltar de ronda evitaría la derrota.
+- **Invencible (I)**: `is_vulnerable` devuelve `False`, así que la nave atraviesa enemigos, balas y obstáculos sin destruirlos.
 
 Para agregar una trampa de otra área:
 
