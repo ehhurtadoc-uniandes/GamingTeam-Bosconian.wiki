@@ -52,7 +52,7 @@ Como no usamos `world.process()`, la escena llama a `_clear_dead_entities()` des
 | `instructions` | `TextScene` con `instructions.json` | Controles y objetivo; vuelve al título |
 | `credits` | `TextScene` con `credits.json` | Integrantes del equipo; vuelve al título |
 | `play` | `PlayScene` | El juego; usa la ronda de `game_state_service.level_index` |
-| `defeat` | `TextScene` con `defeat.json` | Provisional: "FIN DEL JUEGO" al perder todas las vidas; vuelve al título. La definitiva, con la opción de continuar, es #37 |
+| `defeat` | `DefeatScene` con `defeat.json` | "FIN DEL JUEGO" con "CONTINUAR?" y cuenta regresiva de 5 s: SI sigue en el mismo nivel, NO o el tiempo vuelven al título (`LC-ESC-06`) |
 
 ## Menús
 
@@ -65,7 +65,7 @@ Las escenas fuera del juego heredan de `MenuScene` (`src/scenes/menu_scene.py`).
 - **Pantallas de texto**: `TextScene` muestra las líneas de `lines` en su JSON. Para otra pantalla igual basta con un JSON nuevo y registrar `TextScene(self, ruta)` en `GameEngine`.
 - **Tildes**: la fuente pixel no tiene mayúsculas con tilde, así que los textos de interfaz van sin ellas.
 
-El mismo `CMenu` sirve para el menú de la pausa y para continuar en la derrota (#37).
+El mismo `CMenu` se usa en el título, en el menú de la pausa y en la derrota (SI / NO).
 
 ## Input (patrón Command)
 
@@ -131,6 +131,15 @@ else:
     self.switch_scene("game_over")  # #37
 ```
 
+## Derrota y continuar
+
+Cuando el jugador muere sin vidas de reserva, `PlayScene` cambia a `defeat` (`DefeatScene`, `LC-ESC-06`).
+
+- **Pantalla**: "FIN DEL JUEGO", la cuenta "CONTINUAR? 5" que baja cada segundo y el menú SI / NO, con SI elegido al entrar.
+- **Continuar (SI)**: `game_state_service.continue_game()` recupera todas las vidas y deja el puntaje en 0 (`LC-ESC-06.2`). El nivel no cambia y vuelve a empezar con BLAST OFF; el HI-SCORE se conserva.
+- **No continuar**: NO, Esc o X, o que la cuenta llegue a 0, llevan al título (`LC-ESC-06.1`).
+- **Cuentas para la victoria**: `continues_used` (continuaciones) y `lives_lost` (naves perdidas, también la última) suman durante toda la partida. Solo `new_game()`, que llama el título, las reinicia. La victoria (#36) las muestra (`LC-ESC-05.2`).
+
 ## Inicio de nivel (BLAST OFF)
 
 La escena de juego arranca en el estado `PlayState.STARTING` (`LC-ESC-04.2`). Durante `duration` segundos se ve "BLAST OFF!", suena su sonido y nada se mueve: no aparecen enemigos, las torretas no disparan y el jugador queda quieto. Las estrellas brillan y el HUD y el minimapa se ven desde el principio. Al terminar, el estado pasa a `PLAYING`.
@@ -169,7 +178,7 @@ Si algo debe seguir funcionando en pausa, se llama en la rama de pausa al inicio
 | `ServiceLocator.configs_service` | `get(path)`. Devuelve el contenido del JSON |
 | `ServiceLocator.texts_service` | `get(font, text, color)`. Textos ya renderizados que se repiten, como las etiquetas de depuración. Los textos de interfaz que cambian usan `CText` |
 | `ServiceLocator.constants_service` | Rutas de los JSON (`window_config`, `score_config`, ...) y constantes que el código necesita, como `max_delta_time` |
-| `ServiceLocator.game_state_service` | Datos de la partida entre escenas: `score`, `hi_score`, `lives`, `add_score(points)`, `lose_life()` y `new_game()` |
+| `ServiceLocator.game_state_service` | Datos de la partida entre escenas: `score`, `hi_score`, `lives`, `level_index`, `continues_used`, `lives_lost`, `add_score(points)`, `lose_life()`, `new_game()` y `continue_game()` |
 
 Las rutas de los JSON se piden siempre a `constants_service`, por ejemplo `ServiceLocator.configs_service.get(ServiceLocator.constants_service.player_config)`, y no se escriben sueltas en cada archivo.
 
@@ -200,7 +209,8 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 | `pause.json` | Texto "JUEGO PAUSADO" de la pausa: posición, alineación y color |
 | `blast_off.json` | Inicio de nivel: duración, texto "BLAST OFF!" y ruta del sonido |
 | `title.json` | Textos y menú de la escena de título: opciones con su `action`, colores y posición |
-| `instructions.json`, `credits.json`, `defeat.json` | Título, líneas de texto y ayuda de cada pantalla de texto |
+| `instructions.json`, `credits.json` | Título, líneas de texto y ayuda de cada pantalla de texto |
+| `defeat.json` | Derrota: `continue_time` (5 s), título, texto de la cuenta (`{seconds}`), opciones SI/NO con su `action` y ayuda |
 
 ## Reglas
 
