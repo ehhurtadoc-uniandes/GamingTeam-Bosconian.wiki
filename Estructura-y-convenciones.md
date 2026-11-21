@@ -138,6 +138,8 @@ Cuando el jugador muere sin vidas de reserva, `PlayScene` cambia a `defeat` (`De
 - **Pantalla**: "FIN DEL JUEGO", la cuenta "CONTINUAR? 5" que baja cada segundo y el menú SI / NO, con SI elegido al entrar.
 - **Continuar (SI)**: `game_state_service.continue_game()` recupera todas las vidas y deja el puntaje en 0 (`LC-ESC-06.2`). El nivel no cambia y vuelve a empezar con BLAST OFF; el HI-SCORE se conserva.
 - **No continuar**: NO, Esc o X, o que la cuenta llegue a 0, llevan al título (`LC-ESC-06.1`).
+- **Entrada al entrar**: durante `input_delay` (0.5 s) no se acepta nada, aunque sí se puede mover la selección y la cuenta corre igual. Z también es disparo y SI viene elegido: sin esta espera, quien seguía disparando al morir continuaba sin ver la pregunta.
+- **Una sola salida**: el cambio de escena se aplica al final del frame y los eventos van antes del update, así que la escena se resuelve una vez. Un SI aceptado en el frame en que vence la cuenta no lo pisa el título, y dos aceptar en un mismo frame no cuentan dos continuaciones.
 - **Cuentas para la victoria**: `continues_used` (continuaciones) y `lives_lost` (naves perdidas, también la última) suman durante toda la partida. Solo `new_game()`, que llama el título, las reinicia. La victoria (#36) las muestra (`LC-ESC-05.2`).
 
 ## Inicio de nivel (BLAST OFF)
@@ -231,7 +233,7 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 | `cheats.json` | Modo trampa: `enabled`, puntos de la trampa de puntaje y texto, posición y duración de los avisos |
 | `title.json` | Textos y menú de la escena de título: opciones con su `action`, colores y posición |
 | `instructions.json`, `credits.json` | Título, líneas de texto y ayuda de cada pantalla de texto |
-| `defeat.json` | Derrota: `continue_time` (5 s), título, texto de la cuenta (`{seconds}`), opciones SI/NO con su `action` y ayuda |
+| `defeat.json` | Derrota: `continue_time` (5 s), `input_delay` (0.5 s sin aceptar al entrar), título, texto de la cuenta (`{seconds}`), opciones SI/NO con su `action` y ayuda |
 
 ## Reglas
 
