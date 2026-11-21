@@ -166,6 +166,25 @@ La escena de juego tiene un estado `PlayState` (patrón State): `STARTING` (BLAS
 
 Si algo debe seguir funcionando en pausa, se llama en la rama de pausa al inicio de `PlayScene.do_update`. Si un elemento de interfaz debe desaparecer en pausa, se le agrega `CTagHideOnPause`.
 
+## Modo trampa
+
+Atajos para ver rápido todo el juego (`LC-EG-04`). La tabla de teclas está en el README.
+
+- **`CheatsService`** (`ServiceLocator.cheats_service`): guarda qué trampas están activas. Vive en el Service Locator para que una trampa siga activa al cambiar de nivel, reaparecer o continuar. `enabled` sale de `cheats.json`; si es `false`, ninguna trampa funciona.
+- **Comandos**: cada trampa es un comando `CHEAT_*` de `input.json`. `ConstantsService.cheat_commands` dice qué trampa corresponde a cada comando.
+- **Acciones**: `PlayScene._cheat_actions` relaciona cada trampa con el método que la aplica. Solo funcionan durante la partida (no en pausa ni en el BLAST OFF).
+- **Aviso**: `_show_cheat_message` muestra unos segundos el texto de la trampa, sacado de `cheats.json`.
+
+Para agregar una trampa de otra área:
+
+1. Un comando en `input.json`, por ejemplo `"CHEAT_ALERT": ["u"]`.
+2. Una línea en `ConstantsService.cheat_commands`: `"CHEAT_ALERT": "ALERT"`.
+3. Un método en `PlayScene._cheat_actions`: `"ALERT": self._cheat_alert`.
+4. Si muestra aviso, su texto en `messages` de `cheats.json`.
+5. Su tecla en la tabla del README.
+
+Si la trampa debe seguir activa entre niveles, usar `cheats_service.toggle(nombre)` y consultarla con `is_active(nombre)`.
+
 ## Service Locator
 
 `ServiceLocator` (`src/engine/service_locator.py`) da acceso a los recursos desde cualquier sistema o escena, sin pasarlos por parámetro. Cada recurso se carga del disco una sola vez y queda en caché, para no repetir esa carga durante el juego.
@@ -178,6 +197,7 @@ Si algo debe seguir funcionando en pausa, se llama en la rama de pausa al inicio
 | `ServiceLocator.configs_service` | `get(path)`. Devuelve el contenido del JSON |
 | `ServiceLocator.texts_service` | `get(font, text, color)`. Textos ya renderizados que se repiten, como las etiquetas de depuración. Los textos de interfaz que cambian usan `CText` |
 | `ServiceLocator.constants_service` | Rutas de los JSON (`window_config`, `score_config`, ...) y constantes que el código necesita, como `max_delta_time` |
+| `ServiceLocator.cheats_service` | Modo trampa: `enabled`, `toggle(nombre)` e `is_active(nombre)` |
 | `ServiceLocator.game_state_service` | Datos de la partida entre escenas: `score`, `hi_score`, `lives`, `level_index`, `continues_used`, `lives_lost`, `add_score(points)`, `lose_life()`, `new_game()` y `continue_game()` |
 
 Las rutas de los JSON se piden siempre a `constants_service`, por ejemplo `ServiceLocator.configs_service.get(ServiceLocator.constants_service.player_config)`, y no se escriben sueltas en cada archivo.
@@ -208,6 +228,7 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 | `debug.json` | Modo de depuración: si está activo, fuente y texto de ayuda |
 | `pause.json` | Texto "JUEGO PAUSADO" de la pausa: posición, alineación y color |
 | `blast_off.json` | Inicio de nivel: duración, texto "BLAST OFF!" y ruta del sonido |
+| `cheats.json` | Modo trampa: `enabled`, puntos de la trampa de puntaje y texto, posición y duración de los avisos |
 | `title.json` | Textos y menú de la escena de título: opciones con su `action`, colores y posición |
 | `instructions.json`, `credits.json` | Título, líneas de texto y ayuda de cada pantalla de texto |
 | `defeat.json` | Derrota: `continue_time` (5 s), título, texto de la cuenta (`{seconds}`), opciones SI/NO con su `action` y ayuda |
