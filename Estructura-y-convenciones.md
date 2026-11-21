@@ -124,11 +124,11 @@ Las vidas también viven en `ServiceLocator.game_state_service`, con los valores
 - **HUD**: `system_lives_hud` dibuja hasta 4 íconos y, si hay más vidas, el total en número al lado (`LC-VID-03`).
 
 ```python
-# Al morir el jugador (#17):
+# Al morir el jugador (lo hace kill_player en s_player_death.py):
 if ServiceLocator.game_state_service.lose_life():
-    ...  # reaparecer
+    ...  # reaparece tras el retraso
 else:
-    self.switch_scene("game_over")  # #37
+    ...  # tras el retraso, PlayScene cambia a "defeat" (DefeatScene, #37)
 ```
 
 ## Derrota y continuar
