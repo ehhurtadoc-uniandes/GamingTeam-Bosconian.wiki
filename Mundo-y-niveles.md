@@ -70,6 +70,7 @@ Configuración en `assets/cfg/stars.json`:
 - **Las estrellas solo cubren lo que se ve.** Son 90 entidades que se reciclan: la que sale del `viewport` entra por el lado opuesto. No hace falta llenar un mundo de 1024 x 1536.
 - **El parallax son capas con distinta fracción** (0,25 y 0,5). Se mueven más lento que el mundo, así que parecen lejanas (`LC-EST-03`).
 - **El brillo va en la transparencia de la superficie.** Cada estrella sube de 0 a 255 y baja a la misma velocidad, pero empieza en un brillo y sentido al azar, así que brillan a diferentes tiempos (`LC-EST-02`). `system_rendering` no necesita saber de estrellas.
+- **Al llegar a 0 o a 255 rebota con lo que sobró del paso.** Si se recortara al límite, cada rebote perdería un poco distinto según la duración del frame y las estrellas se irían sincronizando hasta brillar en unos pocos grupos.
 
 
 ## Obstáculos (#23, `LC-OBS-01/02/03/04`, `RF-11`)
@@ -98,7 +99,7 @@ Los tipos (imágenes, puntos, margen de la hitbox, animación y explosión) est�
 **Por qué así**
 
 - **La cantidad va en el nivel y la posición sale del azar con semilla.** Con la misma `seed` el nivel siempre queda igual, y diseñar diez niveles no obliga a escribir cientos de coordenadas.
-- **Ningún obstáculo aparece encima de una base ni del inicio del jugador.** `create_obstacles` recibe esos puntos y respeta `min_distance`, medida con wraparound.
+- **Ningún obstáculo aparece encima de una base ni del inicio del jugador.** `create_obstacles` respeta `min_distance`, medida con wraparound, hasta el inicio del jugador y hasta el **borde** del cuerpo de cada base. Medida al centro no alcanzaba: con 64 px de ancho, una roca a 40 px del centro todavía podía quedar encima de la base.
 - **La hitbox es el sprite menos un margen**, y no un tamaño fijo, porque las imágenes de un mismo tipo miden distinto.
 - **Las colisiones usan `CHitBox` y la capa `OBSTACLE`** del sistema de colisiones de Jugador y combate, no rectángulos propios.
 - **La muerte del jugador no vive aquí.** `system_mine_blast` solo devuelve si lo alcanzó; quien lo mata es `kill_player`, del área del jugador.
@@ -136,8 +137,10 @@ Los tipos (imágenes, puntos, margen de la hitbox, animación y explosión) est�
 - **Pasar de ronda es recrear la escena.** `PlayScene` lee el nivel según `level_index`; al cambiarlo y cambiar a la misma escena, todo se crea de nuevo. El puntaje y las vidas viven en `GameStateService`, así que se conservan.
 - **Se cuentan las bases que existen de verdad.** `level_cleared` usa `entity_exists`, porque una base destruida en este mismo paso sigue en la base de datos hasta el final del paso.
 - **El número de la ronda es fijo durante el nivel.** Como la escena se recrea al pasar de ronda, basta un texto estático; no hace falta un sistema que lo actualice.
+- **La derrota gana.** Si el jugador murió sin vidas, no se entra a `CLEARED` aunque caiga la última base (por ejemplo, con una bala que seguía en vuelo): se va a la escena de derrota, igual que con la trampa N.
+- **Las direcciones presionadas pasan a la ronda nueva.** Al recrear la escena por un paso de ronda (o por la trampa N) se conservan las flechas o el stick sostenidos y sus comandos quedan presionados, para que soltarlos después funcione. Viniendo de otra escena empiezan sueltos.
 
-Pendiente: la escena de victoria después de la ronda 10 (#36) y ajustar las bases de cada ronda con capturas del original.
+Pendiente: la escena de victoria después de la ronda 10 (#36), el modo del núcleo de cada ronda (`core`, de #27) y ajustar las bases de cada ronda con capturas del original. Fuera de juego, la ronda que se muestra es la elegida en el título y no 1 (`LC-RON-01`).
 
 ## Formato del JSON de nivel
 

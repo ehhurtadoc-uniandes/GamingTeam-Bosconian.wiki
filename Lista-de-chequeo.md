@@ -12,7 +12,7 @@ Esta es una lista posible de elementos para "hacer check", para que ustedes teng
   - [x] `LC-EG-01.1` Solamente se permiten API externos para cargar archivos JSON
   - [x] `LC-EG-01.2` Traten de no abusar de las librerías de Python. Limítense a lo básico
 - [x] `LC-EG-02` Deben utilizar la arquitectura ECS utilizando Esper
-- [ ] `LC-EG-03` Debe tener al menos 10 niveles individuales antes de lograr la victoria
+- [x] `LC-EG-03` Debe tener al menos 10 niveles individuales antes de lograr la victoria — [#39](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/39): `level_01.json` a `level_10.json` en `levels.json` ([PR #105](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/105)). Falta el modo del núcleo por nivel
 - [x] `LC-EG-04` Implementen un modo "trampa" para que sea fácil observar el juego — [#40](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/40): N (siguiente ronda), I (invencible), O (disparo especial) y J (+10.000 puntos); teclas en el README y diseño en [[Estructura y convenciones|Estructura-y-convenciones]]
 - [ ] `LC-EG-05` ⭐ ***Diseño de un nivel "jefe"***
   - [ ] `LC-EG-05.1` Esto implica el diseño de un personaje "jefe" y un mundo jefe
@@ -40,7 +40,7 @@ Esta es una lista posible de elementos para "hacer check", para que ustedes teng
     - [x] `LC-ESC-04.3.3` Las imágenes del minimapa desaparecen
     - [x] `LC-ESC-04.3.4` Aparece un texto que diga "JUEGO PAUSADO" o algo parecido
     - [ ] `LC-ESC-04.3.5` Se puede acceder al mismo menú de opciones de la escena de título
-  - [ ] `LC-ESC-04.4` Se pasa de nivel al eliminar todas las bases del mismo
+  - [x] `LC-ESC-04.4` Se pasa de nivel al eliminar todas las bases del mismo — [#26](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/26): estado `CLEARED` y `next_level()` ([PR #105](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/105)). Sin vidas, la derrota gana aunque caiga la última base. Tras la ronda 10 vuelve al título hasta que exista la victoria ([#36](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/36))
 - [ ] `LC-ESC-05` Escena de victoria al terminar todos los niveles (i.e. nivel 10 o nivel jefe → victoria)
   - [ ] `LC-ESC-05.1` Pasa a la escena de título al presionar un botón
   - [ ] `LC-ESC-05.2` Muestra cuántas vidas y continuaciones se usaron
@@ -69,7 +69,7 @@ Esta es una lista posible de elementos para "hacer check", para que ustedes teng
 ### Estrellas
 
 - [x] `LC-EST-01` Generadas al azar en todas las escenas, con colores al azar
-- [ ] `LC-EST-02` Las estrellas brillan lentamente con transparencia de 0 a 255, a una velocidad fija pero a diferentes tiempos — 🟡 *Parcial: parpadean prendido/apagado, sin el paso gradual de 0 a 255 (#10)*
+- [x] `LC-EST-02` Las estrellas brillan lentamente con transparencia de 0 a 255, a una velocidad fija pero a diferentes tiempos — [#10](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/10): `blink.speed` en `stars.json`, cada estrella con su brillo y sentido iniciales al azar ([PR #105](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/105))
 - [x] `LC-EST-03` Efecto paralaje (parallax): las estrellas se mueven a una velocidad diferente, más despacio que los elementos del frente
 - [x] `LC-EST-04` En los menús diferentes al juego, las estrellas van de arriba hacia abajo
 
@@ -118,7 +118,7 @@ El juego tiene tres niveles de alerta en cada nuevo nivel.
 
 ### Ronda (nivel)
 
-- [ ] `LC-RON-01` Texto que marca en qué ronda/nivel se encuentra el jugador. Si no se está jugando, por defecto el número es 1
+- [ ] `LC-RON-01` Texto que marca en qué ronda/nivel se encuentra el jugador. Si no se está jugando, por defecto el número es 1 — 🟡 *Parcial: "ROUND N" en el HUD de juego ([PR #105](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/105)); fuera de juego el título muestra la ronda elegida, no 1 ([#32](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/32))*
 
 ## Jugador
 
@@ -204,8 +204,8 @@ El juego tiene tres niveles de alerta en cada nuevo nivel.
   - [x] `LC-OBS-02.1` Estáticas, con luces animadas en los extremos
   - [x] `LC-OBS-02.2` ¡Las explosiones de las minas son letales!
   - [ ] `LC-OBS-02.3` Para ser claros, mejor hacerlas de otro color
-- [ ] `LC-OBS-03` **Rocas indestructibles** — 🟡 *Parcial: indestructibles y absorben balas, pero están quietas (#23)*
-  - [ ] `LC-OBS-03.1` Móviles, en una dirección al azar
+- [x] `LC-OBS-03` **Rocas indestructibles** — [#23](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/23) ([PR #105](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/105))
+  - [x] `LC-OBS-03.1` Móviles, en una dirección al azar (`speed` en `obstacles.json`)
   - [x] `LC-OBS-03.2` ¡Nada las puede destruir!
-  - [ ] `LC-OBS-03.3` Destruyen al jugador, enemigos y balas, pero no destruyen bases (rebotan) — 🟡 *Parcial: destruyen al jugador y a las balas; a los enemigos aún no (#23)*
-- [ ] `LC-OBS-04` Los enemigos pueden chocar contra todos los obstáculos y morir con ellos, así como el jugador — 🟡 *Parcial: el jugador sí muere; los enemigos atraviesan los obstáculos (#23)*
+  - [x] `LC-OBS-03.3` Destruyen al jugador, enemigos y balas, pero no destruyen bases (rebotan): `system_enemy_obstacle` y `system_obstacle_bounce`
+- [x] `LC-OBS-04` Los enemigos pueden chocar contra todos los obstáculos y morir con ellos, así como el jugador — [#23](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/23): la roca se rompe, la mina explota y la roca indestructible sigue ([PR #105](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/105))
