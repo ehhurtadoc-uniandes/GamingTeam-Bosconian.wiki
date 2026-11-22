@@ -2,7 +2,7 @@
 
 Cómo está hecho el mundo donde ocurre la partida: su tamaño y sus bordes, la cámara, el fondo de estrellas, los obstáculos, el minimapa y el archivo que describe cada nivel. Área de Maria Catalina Villacris.
 
-Cubre los issues [#7](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/7) (wraparound), [#6](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/6) (cámara), [#10](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/10) (estrellas), [#23](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/23) (obstáculos) y [#24](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/24) (minimapa).
+Cubre los issues [#7](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/7) (wraparound), [#6](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/6) (cámara), [#10](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/10) (estrellas), [#23](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/23) (obstáculos) y [#24](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/24) (minimapa), , [#26](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/26)(pasar de nivel), [#32](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/32) (indicador de ronda) y [#39](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/39) (los diez niveles).
 
 > Esta página se escribió a partir del código de `main` durante la [[auditoría del 16 de noviembre|Auditoria-codigo-wiki-proyecto]]. El código es de Catalina ([PR #73](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/73) y [PR #82](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/82)); si algún "por qué" no coincide con su intención, ella lo corrige aquí.
 
@@ -20,7 +20,7 @@ El mundo es toroidal: lo que sale por un borde entra por el opuesto, en horizont
 **Por qué así**
 
 - **Un solo lugar para las distancias.** Todas las áreas miden con `wrapped_delta`: el steering de los enemigos, las torretas, las colisiones, la cámara y el minimapa. Así nada se rompe cerca del borde y nadie repite la cuenta.
-- **Solo se envuelve lo que se mueve.** Las bases y los obstáculos no tienen `CVelocity` y se crean dentro del mundo, así que el sistema no los recorre.
+- **Solo se envuelve lo que se mueve.** Las bases, las rocas y las minas no tienen `CVelocity` y se crean dentro del mundo, así que el sistema no las recorre. La roca indestructible sí se mueve y sí da la vuelta al mundo.
 - **Va justo después de `system_movement`**, para que el resto del paso (cámara, colisiones) vea posiciones ya corregidas.
 
 ## Cámara (#6, `LC-CAM-01/02/03`, `RF-04`)
@@ -49,7 +49,7 @@ El dibujo por capas está en `system_rendering` (`src/ecs/systems/s_rendering.py
 
 | Pieza | Archivo | Qué hace |
 | --- | --- | --- |
-| `CStar(parallax, time_left, visible)` | `src/ecs/components/c_star.py` | Capa de la estrella y estado de su parpadeo |
+| `CStar(parallax, alpha, rising)` | `src/ecs/components/c_star.py` | Capa de la estrella y su brillo: `alpha` de 0 a 255 y si va subiendo |
 | `create_starfield` | `src/create/prefab_stars.py` | Reparte las estrellas al azar dentro del `viewport`, con color y capa al azar |
 | `system_starfield` | `src/ecs/systems/s_starfield.py` | En el juego: mueve cada estrella una fracción de lo que se movió la cámara y la hace parpadear |
 | `system_starfield_fall` | `src/ecs/systems/s_starfield.py` | En los menús: las estrellas bajan (`LC-EST-04`) |
@@ -62,16 +62,15 @@ Configuración en `assets/cfg/stars.json`:
 | `count`, `size` | Cuántas estrellas y su tamaño en píxeles |
 | `layers` | Capas con su `parallax` (fracción del movimiento de la cámara) y su `weight` (qué tan probable es) |
 | `colors` | Paleta de la que cada estrella toma su color al azar |
-| `blink.on`, `blink.off` | Rango de tiempo (`min`, `max`) que dura prendida y apagada |
+| `blink.speed` | Qué tan rápido cambia el brillo, en alfa por segundo (la misma para todas) |
 | `menu_fall_speed` | Velocidad de caída en los menús, en px/s |
 
 **Por qué así**
 
 - **Las estrellas solo cubren lo que se ve.** Son 90 entidades que se reciclan: la que sale del `viewport` entra por el lado opuesto. No hace falta llenar un mundo de 1024 x 1536.
 - **El parallax son capas con distinta fracción** (0,25 y 0,5). Se mueven más lento que el mundo, así que parecen lejanas (`LC-EST-03`).
-- **Apagar una estrella es ponerle alfa 0.** Así `system_rendering` no necesita saber de estrellas.
+- **El brillo va en la transparencia de la superficie.** Cada estrella sube de 0 a 255 y baja a la misma velocidad, pero empieza en un brillo y sentido al azar, así que brillan a diferentes tiempos (`LC-EST-02`). `system_rendering` no necesita saber de estrellas.
 
-**Pendiente:** el parpadeo es prendido o apagado (alfa 255 o 0). `LC-EST-02` pide que brillen *lentamente*, con transparencia de 0 a 255. Falta el paso gradual; por eso #10 sigue abierto.
 
 ## Obstáculos (#23, `LC-OBS-01/02/03/04`, `RF-11`)
 
@@ -83,12 +82,16 @@ Configuración en `assets/cfg/stars.json`:
 | `system_player_bullet_obstacle` | `src/ecs/systems/s_obstacles.py` | Bala del jugador contra obstáculo: la bala se borra y el obstáculo reacciona |
 | `hit_obstacle` | `src/ecs/systems/s_obstacles.py` | Qué le pasa a cada tipo cuando lo golpean. También la usa la muerte del jugador |
 | `system_mine_blast` | `src/ecs/systems/s_obstacles.py` | Mata a los enemigos dentro de la explosión y avisa si alcanzó al jugador |
+| `system_enemy_obstacle` | `src/ecs/systems/s_obstacles.py` | Enemigo contra obstáculo: el enemigo explota y el obstáculo reacciona. Las balas de las torretas se detienen en los obstáculos |
+| `system_obstacle_bounce` | `src/ecs/systems/s_obstacles.py` | La roca indestructible rebota en las bases con el mismo `contact_normal` y `reflect` del rebote de enemigos |
 
-| Tipo | Puntos | Al recibir una bala | Al chocar con el jugador |
-| --- | --- | --- | --- |
-| Roca | 10 | Se destruye | El jugador muere y la roca se rompe |
-| Mina | 20 | Se destruye y deja una explosión letal de radio 24 | El jugador muere y la mina explota |
-| Roca indestructible | 0 | Absorbe la bala y sigue ahí | El jugador muere y la roca sigue ahí |
+| Tipo | Puntos | Al recibir una bala | Al chocar con el jugador | Al chocar con un enemigo |
+|---|---|---|---|---|
+| Roca | 10 | Explota y desaparece | El jugador muere y la roca se rompe | El enemigo muere y la roca se rompe |
+| Mina | 20 | Desaparece y deja una explosión letal | El jugador muere y la mina explota | El enemigo muere y la mina explota |
+| Roca indestructible | — | Absorbe la bala | El jugador muere y la roca sigue | El enemigo muere y la roca sigue |
+
+La roca indestructible se mueve en una dirección al azar a la rapidez `speed` de `obstacles.json` (`LC-OBS-03.1`) y rebota en las bases (`LC-OBS-03.3`).
 
 Los tipos (imágenes, puntos, margen de la hitbox, animación y explosión) están en `assets/cfg/obstacles.json`. Las cantidades por nivel están en el JSON del nivel (ver más abajo).
 
@@ -100,11 +103,6 @@ Los tipos (imágenes, puntos, margen de la hitbox, animación y explosión) est�
 - **Las colisiones usan `CHitBox` y la capa `OBSTACLE`** del sistema de colisiones de Jugador y combate, no rectángulos propios.
 - **La muerte del jugador no vive aquí.** `system_mine_blast` solo devuelve si lo alcanzó; quien lo mata es `kill_player`, del área del jugador.
 
-**Pendiente** (por eso #23 sigue abierto):
-
-- Las rocas indestructibles están quietas. `LC-OBS-03.1` pide que se muevan en una dirección al azar y `LC-OBS-03.3` que reboten en las bases.
-- Los enemigos atraviesan rocas y minas. `LC-OBS-04` pide que choquen y mueran; hoy solo los mata la explosión de una mina.
-- Romper una roca no deja explosión (`LC-COL-05`).
 
 ## Minimapa (#24, `LC-MIN-01/02`, `RF-05`)
 
@@ -125,6 +123,22 @@ Los tipos (imágenes, puntos, margen de la hitbox, animación y explosión) est�
 
 **Pendiente:** los ataques en formación (`LC-MIN-01`) aparecerán cuando exista ese bono (#51).
 
+## Rondas y paso de nivel (#26, #32, #39, `LC-ESC-04.4`, `LC-RON-01`, `LC-EG-03`)
+
+| Pieza | Archivo | Qué hace |
+|---|---|---|
+| `level_cleared(world)` | `src/ecs/systems/s_level.py` | True si ya no queda ninguna base |
+| `PlayState.CLEARED` | `src/scenes/play_scene.py` | Estado sin bases: terminan las explosiones durante `clear_delay` |
+| `next_level()` | `src/scenes/play_scene.py` | Sube `level_index` y vuelve a crear la escena con la siguiente ronda; después de la última vuelve al título |
+| `create_round_hud` | `src/create/prefab_round.py` | Texto "ROUND N" abajo en la columna del HUD |
+
+### Por qué así
+- **Pasar de ronda es recrear la escena.** `PlayScene` lee el nivel según `level_index`; al cambiarlo y cambiar a la misma escena, todo se crea de nuevo. El puntaje y las vidas viven en `GameStateService`, así que se conservan.
+- **Se cuentan las bases que existen de verdad.** `level_cleared` usa `entity_exists`, porque una base destruida en este mismo paso sigue en la base de datos hasta el final del paso.
+- **El número de la ronda es fijo durante el nivel.** Como la escena se recrea al pasar de ronda, basta un texto estático; no hace falta un sistema que lo actualice.
+
+Pendiente: la escena de victoria después de la ronda 10 (#36) y ajustar las bases de cada ronda con capturas del original.
+
 ## Formato del JSON de nivel
 
 Cada nivel es un archivo en `assets/cfg/levels/` y `assets/cfg/levels.json` los lista en orden. El formato completo está en [`docs/formato-niveles.md`](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/blob/main/docs/formato-niveles.md).
@@ -137,8 +151,10 @@ Cada nivel es un archivo en `assets/cfg/levels/` y `assets/cfg/levels.json` los 
 | `spawner` | [[Enemigos e IA\|Enemigos-e-IA]] | Ritmo, máximo y tipos de enemigos que aparecen. Sin la clave, el nivel no tiene spawner |
 | `obstacles` | Esta área | `seed`, `min_distance` y cantidad de `rock`, `solid_rock` y `mine` |
 
-Hoy solo existe `level_test.json`. Los diez niveles son el issue [#39](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/39).
+Los diez niveles están en `level_01.json` a `level_10.json` (de 3 a 8 bases, con más obstáculos y enemigos más frecuentes en cada ronda). `level_test.json` queda solo como nivel de prueba. Las posiciones de las bases son aproximadas, salvo la ronda 2, tomada de un video del juego original.
+
+`levels.json` además trae `clear_delay` (segundos antes de pasar de ronda) y `round_hud` (el texto "ROUND N").
 
 ## Pruebas
 
-`tests/test_wraparound.py`, `tests/test_camera.py`, `tests/test_starfield.py`, `tests/test_obstacles.py` y `tests/test_minimap.py`.
+`tests/test_wraparound.py`, `tests/test_camera.py`, `tests/test_starfield.py`, `tests/test_obstacles.py`, `tests/test_level_clear.py` y `tests/test_minimap.py`.
