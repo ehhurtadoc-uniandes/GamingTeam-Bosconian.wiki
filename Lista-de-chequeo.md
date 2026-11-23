@@ -12,7 +12,7 @@ Esta es una lista posible de elementos para "hacer check", para que ustedes teng
   - [x] `LC-EG-01.1` Solamente se permiten API externos para cargar archivos JSON
   - [x] `LC-EG-01.2` Traten de no abusar de las librerías de Python. Limítense a lo básico
 - [x] `LC-EG-02` Deben utilizar la arquitectura ECS utilizando Esper
-- [x] `LC-EG-03` Debe tener al menos 10 niveles individuales antes de lograr la victoria — [#39](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/39): `level_01.json` a `level_10.json` en `levels.json` ([PR #105](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/105)). Falta el modo del núcleo por nivel
+- [x] `LC-EG-03` Debe tener al menos 10 niveles individuales antes de lograr la victoria — [#39](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/39): `level_01.json` a `level_10.json` en `levels.json` ([PR #105](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/105)), con el modo del núcleo de cada ronda (static en 1-3, cycling en 4-10).
 - [x] `LC-EG-04` Implementen un modo "trampa" para que sea fácil observar el juego — [#40](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/40): N (siguiente ronda), I (invencible), O (disparo especial) y J (+10.000 puntos); teclas en el README y diseño en [[Estructura y convenciones|Estructura-y-convenciones]]
 - [ ] `LC-EG-05` ⭐ ***Diseño de un nivel "jefe"***
   - [ ] `LC-EG-05.1` Esto implica el diseño de un personaje "jefe" y un mundo jefe
