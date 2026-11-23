@@ -181,7 +181,7 @@ ServiceLocator.sounds_service.play_music("TITLE")
 | Ronda superada | `LEVEL_CLEAR` | `PlayScene`, al pasar a `CLEARED` |
 | Pausar y reanudar | `PAUSE` | `PlayScene.toggle_pause` |
 | Menús | `MENU_MOVE`, `MENU_ACCEPT` | `move_menu_selection` (`s_menu.py`) y el `accept` de cada escena |
-| Cambio de alerta | `ALERT_GREEN`, `ALERT_YELLOW`, `ALERT_RED` | Pendiente: el sistema de alertas debe llamarlos en cada cambio (`LC-ALE-05`) |
+| Cambio de alerta | `assets/snd/alert_green.ogg`, `alert_yellow.ogg`, `alert_red.ogg` | `system_alert` (#29), con las rutas de `alerts.json` (`LC-ALE-05`). También tienen nombre en `sounds.json` (`ALERT_*`) |
 
 **Música**: una pista a la vez, en bucle, con `pygame.mixer.music` (streaming, no ocupa memoria como un efecto).
 
