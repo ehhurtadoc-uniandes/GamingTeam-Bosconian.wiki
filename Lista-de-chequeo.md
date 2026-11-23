@@ -41,9 +41,9 @@ Esta es una lista posible de elementos para "hacer check", para que ustedes teng
     - [x] `LC-ESC-04.3.4` Aparece un texto que diga "JUEGO PAUSADO" o algo parecido
     - [x] `LC-ESC-04.3.5` Se puede acceder al mismo menú de opciones de la escena de título — CONTINUAR, INSTRUCCIONES, CREDITOS y SALIR AL TITULO
   - [x] `LC-ESC-04.4` Se pasa de nivel al eliminar todas las bases del mismo — [#26](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/26): estado `CLEARED` y `next_level()` ([PR #105](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/105)). Sin vidas, la derrota gana aunque caiga la última base. Tras la ronda 10 va a la victoria ([#36](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/36))
-- [ ] `LC-ESC-05` Escena de victoria al terminar todos los niveles (i.e. nivel 10 o nivel jefe → victoria) — 🟡 *En revisión: `VictoryScene` en el [PR #107](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/107) (#36)*
-  - [ ] `LC-ESC-05.1` Pasa a la escena de título al presionar un botón
-  - [ ] `LC-ESC-05.2` Muestra cuántas vidas y continuaciones se usaron
+- [x] `LC-ESC-05` Escena de victoria al terminar todos los niveles (i.e. nivel 10 o nivel jefe → victoria) — [#36](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/36): `VictoryScene` ([PR #107](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/107))
+  - [x] `LC-ESC-05.1` Pasa a la escena de título al presionar un botón
+  - [x] `LC-ESC-05.2` Muestra cuántas vidas y continuaciones se usaron
 - [x] `LC-ESC-06` Escena de derrota al perder todas las vidas — [#37](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/37): `DefeatScene` ([PR #102](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/102))
   - [x] `LC-ESC-06.1` Tiene una opción de "continuar" en el mismo nivel en que se encuentra, con un tiempo máximo de 5 segundos para aceptar. Si no se acepta, se devuelve a la escena de título
   - [x] `LC-ESC-06.2` Continuar significa recuperar todas las vidas y perder todo el puntaje
