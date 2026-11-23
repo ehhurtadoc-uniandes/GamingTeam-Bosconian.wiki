@@ -53,6 +53,7 @@ Como no usamos `world.process()`, la escena llama a `_clear_dead_entities()` des
 | `credits` | `TextScene` con `credits.json` | Integrantes del equipo; vuelve al título |
 | `play` | `PlayScene` | El juego; usa la ronda de `game_state_service.level_index` |
 | `defeat` | `DefeatScene` con `defeat.json` | "FIN DEL JUEGO" con "CONTINUAR?" y cuenta regresiva de 5 s: SI sigue en el mismo nivel, NO o el tiempo vuelven al título (`LC-ESC-06`) |
+| `victory` | `VictoryScene` con `victory.json` | "MISION CUMPLIDA" tras la última ronda con puntaje, vidas usadas y continuaciones; Z o Esc vuelven al título (`LC-ESC-05`) |
 
 ## Menús
 
@@ -141,6 +142,15 @@ Cuando el jugador muere sin vidas de reserva, `PlayScene` cambia a `defeat` (`De
 - **Entrada al entrar**: durante `input_delay` (0.5 s) no se acepta nada, aunque sí se puede mover la selección y la cuenta corre igual. Z también es disparo y SI viene elegido: sin esta espera, quien seguía disparando al morir continuaba sin ver la pregunta.
 - **Una sola salida**: el cambio de escena se aplica al final del frame y los eventos van antes del update, así que la escena se resuelve una vez. Un SI aceptado en el frame en que vence la cuenta no lo pisa el título, y dos aceptar en un mismo frame no cuentan dos continuaciones.
 - **Cuentas para la victoria**: `continues_used` (continuaciones) y `lives_lost` (naves perdidas, también la última) suman durante toda la partida. Solo `new_game()`, que llama el título, las reinicia. La victoria (#36) las muestra (`LC-ESC-05.2`).
+
+## Victoria
+
+Después de la última ronda, `PlayScene.next_level()` cambia a `victory` (`VictoryScene`, `LC-ESC-05`) y deja `level_index` en 0, así la próxima partida empieza en la ronda 1.
+
+- **Pantalla**: "MISION CUMPLIDA", el puntaje, las vidas usadas (`lives_lost`) y las continuaciones (`continues_used`) de `game_state_service` (`LC-ESC-05.2`). Las líneas salen de `victory.json` con `{score}`, `{lives_lost}` y `{continues_used}`.
+- **Salida**: Z o Esc vuelven al título (`LC-ESC-05.1`).
+- **Entrada al entrar**: durante `accept_delay` (1 s) se ignoran las teclas. Quien venía disparando con Z al destruir la última base no se la salta sin verla.
+- **Modo trampa**: `N` en la última ronda lleva a la victoria, para revisarla sin jugar las 10 rondas.
 
 ## Inicio de nivel (BLAST OFF)
 
@@ -236,6 +246,7 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 | `title.json` | Textos y menú de la escena de título: opciones con su `action`, colores y posición |
 | `instructions.json`, `credits.json` | Título, líneas de texto y ayuda de cada pantalla de texto |
 | `defeat.json` | Derrota: `continue_time` (5 s), `input_delay` (0.5 s sin aceptar al entrar), título, texto de la cuenta (`{seconds}`), opciones SI/NO con su `action` y ayuda |
+| `victory.json` | Victoria: `accept_delay` (1 s sin aceptar al entrar), título, subtítulo, líneas de datos (`{score}`, `{lives_lost}`, `{continues_used}`) y ayuda |
 
 ## Reglas
 
