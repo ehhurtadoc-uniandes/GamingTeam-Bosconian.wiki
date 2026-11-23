@@ -36,7 +36,7 @@ Sección nueva `weapon`:
 - **Las balas se borran con `CTagOffscreenDespawn`, sin lifetime.** Cada sistema hace una sola cosa. Lifetime es para entidades que duran un tiempo, como las explosiones. "Salir de pantalla" es salir del área de juego que ve la cámara, no de la ventana.
 - **`CTagPlayerBullet` es un tag puro.** Sirve para que el sistema de colisiones distinga las balas del jugador de las de las torretas.
 - **El cooldown evita el spam de disparos.** Su valor está en el JSON para ajustarlo sin tocar código.
-- **Valores provisionales:** `fire_cooldown` (0.25 s) y la velocidad de la bala (150 px/s). La bala es un cuadrado hasta que estén los sprites.
+- **Valores provisionales:** `fire_cooldown` (0.25 s) y la velocidad de la bala (80 px/s, por encima de los 60 px/s de la nave para que no alcance sus propias balas; antes era 150). La bala es un cuadrado hasta que estén los sprites.
 # Colisiones AABB y HitBox (LC-COL-01, LC-COL-02)
 
 Sistema de colisiones rectangulares (AABB) con una hitbox separada del sprite, para jugador, enemigos, balas, bases y obstáculos. Este sistema solo **detecta** las colisiones; qué pasa después (muerte, explosión, rebote, puntaje) lo decide cada sistema que lo use.

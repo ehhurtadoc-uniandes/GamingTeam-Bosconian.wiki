@@ -47,7 +47,7 @@ Las funciones de cálculo son puras (no usan esper ni la pantalla) para probarla
 
 - **Wraparound (`RF-06`).** `wrapped_delta` con `world_size` devuelve el camino más corto entre dos puntos en un mundo toroidal, así que el enemigo persigue cruzando el borde cuando es más corto. El sistema de wraparound (#7) debe usar el mismo `world_size`.
 - **Rapidez constante.** Sin ella, al vagar el enemigo se frenaba hasta ~28 px/s y quedaba más lento que el jugador, lo que incumple `LC-ENE-02.2`. Con ella el enemigo nunca frena; si no alcanza al jugador, lo rodea.
-- **Tasa de giro.** Con rapidez constante, un simple reescalado de la velocidad perdía la parte de la fuerza paralela a ella y el enemigo giraba a ~1 rad/s sin importar `max_force`. Por eso se gira explícitamente a `max_force / max_speed` rad/s. El radio de giro es `max_speed² / max_force`: con 70 px/s y `max_force` 120 son unos 41 px; con 200 serían unos 25 px.
+- **Tasa de giro.** Con rapidez constante, un simple reescalado de la velocidad perdía la parte de la fuerza paralela a ella y el enemigo giraba a ~1 rad/s sin importar `max_force`. Por eso se gira explícitamente a `max_force / max_speed` rad/s. El radio de giro es `max_speed² / max_force`: con 65 px/s y `max_force` 120 son unos 35 px; con 200 serían unos 21 px.
 - **Dificultad (`LC-ENE-02.1`).** `create_enemy` recibe `wander_scale`, que multiplica `wander_strength` de todos los estados. Falta definir quién lo calcula a partir de la ronda (#28, #39).
 
 ## Tipos de enemigo y estados (#18)
@@ -191,7 +191,7 @@ Configuración en `base.json`:
 | `turret.activation_distance` | Distancia a la que la torreta se abre (90 px) |
 | `turret.fire_interval` | Rango `min`/`max` del que cada torreta sortea su intervalo (1,2 a 2,4 s) |
 | `turret.open_color` u `open_image` | Aspecto de la torreta abierta |
-| `bullet` | Tamaño, color, velocidad (90 px/s) y vida (2 s) de la bala |
+| `bullet` | Tamaño, color, velocidad (25 px/s) y vida (7 s) de la bala. Lenta para que se pueda esquivar; la vida larga mantiene su alcance (unos 175 px) |
 
 ### Decisiones de diseño
 
@@ -353,9 +353,11 @@ Valores actuales:
 
 | Tipo | Velocidad | Comportamiento |
 | --- | --- | --- |
-| I | 70 px/s | Persigue 6 s y luego huye; se va a los 5 s o al alejarse 100 px |
-| P | 70 px/s | Persigue 2 s y luego vaga |
-| E | 100 px/s | Apunta una vez y va recto; se va a los 6 s o al alejarse 100 px |
+| I | 65 px/s | Persigue 6 s y luego huye; se va a los 5 s o al alejarse 100 px |
+| P | 65 px/s | Persigue 2 s y luego vaga |
+| E | 80 px/s | Apunta una vez y va recto; se va a los 6 s o al alejarse 100 px |
+
+Todos van apenas más rápido que el jugador (60 px/s), como pide `LC-ENE-02.2`. Hasta el 18 de noviembre iban a 70, 70 y 100; se bajaron para que el juego fuera más fácil de seguir.
 
 ## Pruebas
 
