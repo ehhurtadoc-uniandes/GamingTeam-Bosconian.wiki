@@ -136,7 +136,7 @@ Ejemplo, en `assets/cfg/levels/level_test.json`:
 
 ### Para el sistema de alertas (#29)
 
-El spawner ya tiene lo que necesitan las alertas: en VERDE se pone `active = False`; en AMARILLA, `active = True` con `rate_multiplier = 1`; en ROJA, `rate_multiplier = 2`.
+El spawner ya tiene lo que necesitan las alertas: en VERDE se pone `active = False`; en AMARILLA, `active = True` con `rate_multiplier = 1`; en ROJA, `rate_multiplier = 2`. Quien lo hace es `system_alert`; ver [Alerta VERDE, AMARILLA y ROJA](#alerta-verde-amarilla-y-roja-29).
 
 ## Bases (#19)
 
@@ -337,6 +337,67 @@ Sin tocar nada, también se ven los dos modos en el juego normal: RONDA 1 a 3 pa
 
 Pruebas en `tests/test_base_core.py` (29).
 
+## Alerta VERDE, AMARILLA y ROJA (#29)
+
+Cubre [#29](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/29): `LC-ALE-01` a `LC-ALE-05` y `RF-15` ([PR #106](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/106)). Cada nivel tiene una condición de alerta que regula a los enemigos y se ve en el HUD ("CONDITION", en la columna derecha).
+
+| Estado | Cuándo | Qué hace |
+| --- | --- | --- |
+| VERDE | Al empezar el nivel, y durante `base_destroyed_green_duration` s después de destruir una base en AMARILLA | El spawner se apaga y los núcleos `cycling` siguen su ciclo sin lanzar E |
+| AMARILLA | A los `green_duration` s de juego | El spawner y los núcleos funcionan como dice el nivel |
+| ROJA | Cuando el tiempo total llega a `red_after`, desde cualquier estado | Enemigos al doble de velocidad y apariciones al doble de ritmo. Ya no baja |
+
+Cada cambio suena una vez (`LC-ALE-05`). El tiempo no corre durante BLAST OFF, la pausa ni la espera al pasar de ronda. Al pasar de ronda, continuar tras la derrota o saltar de ronda con la trampa N, la alerta vuelve a VERDE desde cero.
+
+### Componentes y sistemas
+
+| Pieza | Archivo | Qué es |
+| --- | --- | --- |
+| `CAlert`, `AlertState`, `AlertSettings` | `src/ecs/components/c_alert.py` | Una por nivel: estado, tiempo en el estado, tiempo total, si el VERDE es temporal y las bases destruidas pendientes |
+| `CAlertBoost(factor)` | `src/ecs/components/c_alert_boost.py` | Marca del enemigo que ya recibió el multiplicador de velocidad de ROJA |
+| `CAlertText` | `src/ecs/components/c_alert_text.py` | Texto del HUD con el nombre y el color de cada estado |
+| `system_alert(world, delta_time)` | `src/ecs/systems/s_alert.py` | Avanza la alerta, cambia de estado, pide el sonido y apaga o prende el spawner. Devuelve los estados a los que entró |
+| `system_alert_speed(world)` | `src/ecs/systems/s_alert.py` | En ROJA multiplica una sola vez `max_speed` y la velocidad de cada enemigo, vivos y nuevos |
+| `system_alert_hud(world)` | `src/ecs/systems/s_alert.py` | Copia el texto y el color del estado al `CText` del HUD |
+| `record_base_destroyed`, `alert_allows_launch`, `alert_rate_multiplier`, `get_alert` | `src/ecs/systems/s_alert.py` | Lo que usan `destroy_base` (#21) y `system_base_core` (#27) |
+| `create_alert`, `create_alert_hud`, `load_alert_settings` | `src/create/prefab_alert.py` | Crean la alerta en VERDE y el texto del HUD, y validan la configuración |
+
+Orden en `PlayScene.do_update`: `system_alert` → `system_enemy_spawner` → `system_base_core` → `system_alert_speed` → `system_enemy_state`. Así un cambio de alerta ya rige las apariciones del mismo paso, y el E recién lanzado sale de `AIM` con la velocidad de ROJA.
+
+### Configuración
+
+`assets/cfg/alerts.json`:
+
+| Clave | Valor | Qué es |
+| --- | --- | --- |
+| `green_duration` | 5 s | Cuánto dura el VERDE inicial |
+| `base_destroyed_green_duration` | 5 s | Cuánto dura el VERDE después de destruir una base |
+| `red_after` | 120 s | Tiempo total de juego en el que pasa a ROJA |
+| `red_speed_multiplier` | 2 | Velocidad de los enemigos en ROJA |
+| `red_rate_multiplier` | 2 | Ritmo del spawner y de los núcleos en ROJA |
+| `sounds` | `assets/snd/alert_*.ogg` | Sonido de cada estado. Son los definitivos del #38 ([PR #108](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/108)) |
+| `hud` | | Texto "CONDITION", posición del nombre y texto y color de cada estado |
+
+Un nivel puede cambiar solo para sí los tiempos y los multiplicadores con un bloque `"alert"`, por ejemplo `"alert": { "red_after": 90 }`. Sonidos y HUD van solo en `alerts.json`. Hoy ninguna de las 10 rondas trae el bloque, así que todas usan los valores generales. El formato está en `docs/formato-niveles.md`.
+
+### Decisiones de diseño
+
+- **La alerta manda sobre el spawner y los núcleos, no al revés.** El spawner ya tenía `active` y `rate_multiplier` para esto (ver [Para el sistema de alertas](#para-el-sistema-de-alertas-29)). `system_base_core` recibe `can_launch` y `rate_multiplier` con valores por defecto, así que sin alerta su comportamiento no cambia.
+- **Destruir una base se registra y se procesa en el paso siguiente.** `destroy_base` llama a `record_base_destroyed` y `system_alert` lo atiende al empezar su paso. Varias bases en el mismo paso cuentan como una sola, y limpiar la escena no cuenta como base destruida.
+- **Un paso largo atraviesa varios umbrales en orden.** Con un `delta_time` grande la alerta puede pasar de VERDE a AMARILLA y a ROJA en un solo paso, y suena cada cambio. Si en ese mismo paso cae una base y se llega a ROJA, gana ROJA.
+- **ROJA no baja.** En ROJA las bases destruidas ya no ponen VERDE (`LC-ALE-04.3`).
+- **La velocidad se multiplica una sola vez por enemigo.** `CAlertBoost` evita duplicarla en cada paso y alcanza también a los enemigos que nacen después (spawner, núcleos o depuración).
+- **El ritmo sigue con sus límites.** En ROJA el spawner avanza al doble, pero sigue respetando `max_alive` y un enemigo por paso. Los E de los núcleos no cuentan contra `max_alive` (#27), así que en las rondas `cycling` puede haber más enemigos que ese tope.
+- **Los errores se detectan al cargar el nivel**, con el archivo y el campo: un campo que falte, un tiempo que no sea mayor que 0, un multiplicador menor que 1, un sonido que no exista o una clave del bloque `alert` que no se puede cambiar por nivel.
+
+### Prueba de dificultad en ROJA (`LC-ALE-04.5`)
+
+El PR #106 trae una partida simulada con los valores generales (jugador quieto e invencible, 150 s): en las rondas 1, 4 y 10 la alerta pasa a AMARILLA a los 5 s y a ROJA a los 120 s. En ROJA hubo en promedio 3,7, 7,2 y 12,8 enemigos vivos (máximo 4, 11 y 20).
+
+**Pendiente:** una partida en ROJA jugada por una persona, que `LC-ALE-04.5` pide de forma expresa. Hay que anotar aquí la ronda, cuánto se aguantó y si se puede sobrevivir, y bajar `red_speed_multiplier` o `red_rate_multiplier` si resulta imposible. Para llegar rápido a ROJA sirven la trampa de invencibilidad (I) y un `"alert": { "red_after": 20 }` temporal en el nivel.
+
+Pruebas en `tests/test_alert.py` (44).
+
 ## Configuración: `assets/cfg/enemies.json`
 
 Una entrada por tipo (`I`, `P`, `E`):
@@ -366,6 +427,7 @@ Todos van apenas más rápido que el jugador (60 px/s), como pide `LC-ENE-02.2`.
 - `tests/test_base.py`: creación desde el JSON del nivel, seis torretas y núcleo, rotación de la base vertical, que no se mueven y errores de configuración.
 - `tests/test_base_core.py`: modo ausente y `static`, ciclo y límites entre estados, pasos que atraviesan varias transiciones, un E por apertura (centro y tipo), `AIM` → `STRAIGHT` con dirección cero y wraparound, sin spawner, inactivo y con el cupo lleno, aspecto y centro en las dos orientaciones, núcleo sin base válida, errores de configuración, integración en `PlayScene` y el modo de las 10 rondas.
 - `tests/test_turret.py`: apertura y cierre por distancia (también cruzando el borde), intervalos distintos, balas hacia el jugador y enemigos que mueren con ellas.
+- `tests/test_alert.py`: transiciones de la alerta, pasos que atraviesan varios umbrales, bases destruidas en cada estado, efectos sobre el spawner, los núcleos y las velocidades, el HUD, la escena y los errores de configuración.
 - `tests/test_enemy_state.py`: transiciones de cada tipo, pesos al cambiar de estado, borrado por distancia y por tiempo (también cruzando el borde), huida, `wander_scale` sin modificar la configuración cargada, y que las velocidades superen la del jugador.
 
 ```

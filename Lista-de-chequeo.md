@@ -96,16 +96,16 @@ Esta es una lista posible de elementos para "hacer check", para que ustedes teng
 
 El juego tiene tres niveles de alerta en cada nuevo nivel.
 
-- [ ] `LC-ALE-01` Si no se está jugando, está en VERDE por defecto
-- [ ] `LC-ALE-02` **VERDE:** no salen enemigos. Todos los niveles comienzan en VERDE. Después de un tiempo corto pasa a AMARILLO
-- [ ] `LC-ALE-03` **AMARILLO:** salen enemigos dependiendo de la dificultad del nivel. Salen enemigos en formación cada cierto tiempo. Destruir una base hace pasar temporalmente a VERDE
-- [ ] `LC-ALE-04` **ROJO:**
-  - [ ] `LC-ALE-04.1` Si el nivel se demora mucho tiempo en terminar
+- [x] `LC-ALE-01` Si no se está jugando, está en VERDE por defecto
+- [x] `LC-ALE-02` **VERDE:** no salen enemigos. Todos los niveles comienzan en VERDE. Después de un tiempo corto pasa a AMARILLO
+- [ ] `LC-ALE-03` **AMARILLO:** salen enemigos dependiendo de la dificultad del nivel. Salen enemigos en formación cada cierto tiempo. Destruir una base hace pasar temporalmente a VERDE — 🟡 *Parcial: salen enemigos según el nivel y destruir una base pone VERDE; las formaciones dependen del bono #51*
+- [ ] `LC-ALE-04` **ROJO:** — 🟡 *Parcial: todo menos el espía, que es el bono #50*
+  - [x] `LC-ALE-04.1` Si el nivel se demora mucho tiempo en terminar
   - [ ] `LC-ALE-04.2` ⭐ ***Si un espía no se elimina antes de desaparecer de la pantalla***
-  - [ ] `LC-ALE-04.3` Salen enemigos todo el tiempo sin piedad. No se puede bajar de ROJO
-  - [ ] `LC-ALE-04.4` Los enemigos se mueven más o menos al doble de velocidad y salen al doble del ritmo del nivel actual
-  - [ ] `LC-ALE-04.5` Recuerden probar esto bien para que no sea demasiado difícil
-- [ ] `LC-ALE-05` Cada paso de alerta viene con un sonido
+  - [x] `LC-ALE-04.3` Salen enemigos todo el tiempo sin piedad. No se puede bajar de ROJO
+  - [x] `LC-ALE-04.4` Los enemigos se mueven más o menos al doble de velocidad y salen al doble del ritmo del nivel actual
+  - [ ] `LC-ALE-04.5` Recuerden probar esto bien para que no sea demasiado difícil — 🟡 *Parcial: hay una partida simulada en el PR #106; falta una partida jugada por una persona (#29)*
+- [x] `LC-ALE-05` Cada paso de alerta viene con un sonido
 
 ### Vidas
 
