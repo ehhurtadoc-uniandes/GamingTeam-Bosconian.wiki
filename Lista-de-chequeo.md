@@ -159,7 +159,7 @@ El juego tiene tres niveles de alerta en cada nuevo nivel.
 - [x] `LC-TEN-01` **Tipo I** (50 puntos): persiguen y se van después de un rato
 - [x] `LC-TEN-02` **Tipo P** (60 puntos): persiguen pero rápidamente se vuelven aleatorios
 - [x] `LC-TEN-03` **Tipo E** (70 puntos): van derecho, rápido, y no se desvían
-- [ ] `LC-TEN-04` Salen del núcleo de las bases cuando están abiertas (se abren y cierran)
+- [x] `LC-TEN-04` Salen del núcleo de las bases cuando están abiertas (se abren y cierran) — [#27](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/27): un E por cada apertura del núcleo ([PR #104](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/104))
 - [ ] `LC-TEN-05` ⭐ ***O en formación***
 - [ ] `LC-TEN-06` ⭐ ***Tipo espía***
   - [ ] `LC-TEN-06.1` ⭐ ***Puntaje: 200-1600 dependiendo de la distancia al eliminarlo (200-400-800-1600)***
@@ -175,8 +175,8 @@ El juego tiene tres niveles de alerta en cada nuevo nivel.
 - [x] `LC-BAS-04` Conformadas por seis torretas y un "núcleo"
 - [x] `LC-BAS-05` Las torres se abren y disparan pequeñas balas al estar cerca del jugador, a diferentes intervalos
   - [x] `LC-BAS-05.1` Los enemigos pueden chocar contra estas balas
-- [ ] `LC-BAS-06` El núcleo se puede abrir y cerrar. Al abrirse, dispara un enemigo tipo E
-  - [ ] `LC-BAS-06.1` Esto depende de la dificultad del nivel. En algunos niveles está siempre abierto y no dispara. En otros se abre y cierra y dispara
+- [x] `LC-BAS-06` El núcleo se puede abrir y cerrar. Al abrirse, dispara un enemigo tipo E — [#27](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/27): `CBaseCore` y `system_base_core` ([PR #104](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/104))
+  - [x] `LC-BAS-06.1` Esto depende de la dificultad del nivel. En algunos niveles está siempre abierto y no dispara. En otros se abre y cierra y dispara — `core.mode` del nivel: `static` en las rondas 1 a 3, `cycling` de la 4 a la 10
 - [x] `LC-BAS-07` Se destruye de dos formas:
   - [x] `LC-BAS-07.1` Al eliminar las seis torretas
   - [x] `LC-BAS-07.2` Con un único disparo al núcleo

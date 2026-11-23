@@ -140,7 +140,7 @@ Los tipos (imágenes, puntos, margen de la hitbox, animación y explosión) est�
 - **La derrota gana.** Si el jugador murió sin vidas, no se entra a `CLEARED` aunque caiga la última base (por ejemplo, con una bala que seguía en vuelo): se va a la escena de derrota, igual que con la trampa N.
 - **Las direcciones presionadas pasan a la ronda nueva.** Al recrear la escena por un paso de ronda (o por la trampa N) se conservan las flechas o el stick sostenidos y sus comandos quedan presionados, para que soltarlos después funcione. Viniendo de otra escena empiezan sueltos.
 
-Pendiente: la escena de victoria después de la ronda 10 (#36), el modo del núcleo de cada ronda (`core`, de #27) y ajustar las bases de cada ronda con capturas del original. Fuera de juego, la ronda que se muestra es la elegida en el título y no 1 (`LC-RON-01`).
+Pendiente: ajustar las bases de cada ronda con capturas del original. Fuera de juego, la ronda que se muestra es la elegida en el título y no 1 (`LC-RON-01`).
 
 ## Formato del JSON de nivel
 
@@ -149,6 +149,7 @@ Cada nivel es un archivo en `assets/cfg/levels/` y `assets/cfg/levels.json` los 
 | Clave | Quién la usa | Qué es |
 | --- | --- | --- |
 | `special` | Jugador y combate | `true` si el nivel da el disparo especial |
+| `core` | [[Enemigos e IA\|Enemigos-e-IA]] | `mode`: `static` (núcleo siempre abierto, sin lanzar) o `cycling` (se abre, lanza un E y se cierra). Sin la clave, `static`. Rondas 1 a 3 `static`, 4 a 10 `cycling` (#27) |
 | `player_start` | `PlayScene` | Dónde empieza el jugador; si falta, en el centro de la pantalla |
 | `bases` | [[Enemigos e IA\|Enemigos-e-IA]] | Lista de bases con `pos` y `orientation` |
 | `spawner` | [[Enemigos e IA\|Enemigos-e-IA]] | Ritmo, máximo y tipos de enemigos que aparecen. Sin la clave, el nivel no tiene spawner |

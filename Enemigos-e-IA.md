@@ -1,6 +1,6 @@
 # Enemigos e IA
 
-Cómo se mueven y deciden los enemigos I, P y E. Cubre el prototipo de steering ([#11](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/11), `LC-ENE-02`, `OBJB-03`) y los tipos de enemigo con patrón State ([#18](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/18), `LC-TEN-01` a `LC-TEN-03`, `OBJ-08`), el spawner (#28), las bases (#19) y las torretas (#20).
+Cómo se mueven y deciden los enemigos I, P y E. Cubre el prototipo de steering ([#11](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/11), `LC-ENE-02`, `OBJB-03`) y los tipos de enemigo con patrón State ([#18](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/18), `LC-TEN-01` a `LC-TEN-03`, `OBJ-08`), el spawner (#28), las bases (#19), las torretas (#20), la destrucción de bases (#21) y el núcleo que lanza enemigos E (#27).
 
 La idea central es separar **qué** hace un enemigo de **cómo** se mueve:
 
@@ -149,8 +149,8 @@ Una base son **ocho entidades**: el cuerpo, seis torretas y el núcleo. Cada pie
 | `CBase(orientation, turrets, core)` | `src/ecs/components/c_base.py` | Va en el cuerpo y relaciona la base con sus seis torretas y su núcleo |
 | `BaseOrientation` | `src/ecs/components/c_base.py` | `HORIZONTAL` o `VERTICAL` |
 | `CTagBase`, `CTagBaseTurret`, `CTagBaseCore` | `src/ecs/components/tags/c_tag_base.py` | Identifican el cuerpo, cada torreta y el núcleo |
-| `create_bases(world, base_info, level_info)` | `src/create/prefab_base.py` | Crea todas las bases de `level_info["bases"]` |
-| `create_base(world, base_info, center, orientation)` | `src/create/prefab_base.py` | Crea una base con centro en `center` |
+| `create_bases(world, base_info, level_info)` | `src/create/prefab_base.py` | Crea todas las bases de `level_info["bases"]`, con el modo de núcleo del nivel (#27) |
+| `create_base(world, base_info, center, orientation, core_mode=STATIC, wander_scale=1.0)` | `src/create/prefab_base.py` | Crea una base con centro en `center` |
 | `rotate_offset`, `parse_orientation` | `src/create/prefab_base.py` | Rotación de la disposición y validación del texto del JSON |
 
 El **nivel** dice dónde va cada base y cómo está orientada:
@@ -231,7 +231,7 @@ Configuración en `base.json`:
 
 - **Las torretas dejan libre el eje de la base.** Con la disposición anterior, las torretas en `(±26, 0)` tapaban el eje horizontal, y una bala chocaba con ellas antes de llegar al núcleo. El hexágono deja un corredor libre hasta el núcleo en las dos orientaciones. Una prueba lo verifica con los `turret_offsets` reales de `base.json`.
 - **El núcleo depende del rumbo de la bala, no de la cara por la que entró.** En una base horizontal vale `|vel.x| > |vel.y|`, y en una vertical `|vel.y| > |vel.x|`. El sentido da igual. Una diagonal exacta o una velocidad cero no valen. Como el corredor está libre, una bala con ese rumbo solo llega al núcleo por el eje.
-- **El núcleo es vulnerable en cualquier estado de su animación.** Si [#27](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/27) quiere cambiarlo, tiene que cambiar este contrato y sus pruebas.
+- **El núcleo es vulnerable en cualquier estado de su animación.** [#27](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/27) no cambió este contrato: cerrado, abriéndose, abierto o cerrándose, un disparo por el eje destruye la base. `CBaseCore.state` queda expuesto si más adelante se quiere que solo sea vulnerable abierto.
 - **`CBasePart` lleva de la pieza a su base sin buscar en todas las `CBase`.**
 - **Cada bala afecta a una sola pieza**, con una prioridad fija si en el mismo paso solapa varias:
   1. El núcleo, si el rumbo vale.
@@ -247,9 +247,95 @@ Configuración en `base.json`:
 
 Pruebas en `tests/test_base_destruction.py`.
 
-### Pendiente en las bases
+## Núcleo de las bases (#27)
 
-- Núcleo que se abre y lanza enemigos E (`LC-BAS-06`): [#27](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/27).
+Cubre [#27](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/27): `LC-BAS-06`, `LC-BAS-06.1`, `LC-TEN-04` y `RF-09.2` ([PR #104](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/104)).
+
+El núcleo deja de ser un rectángulo fijo. Cada nivel elige cómo se comporta el núcleo de **todas** sus bases:
+
+- **`static`**: el núcleo se ve abierto desde que se crea y nunca lanza enemigos (`LC-BAS-06.1`).
+- **`cycling`**: empieza cerrado y repite `closed` → `opening` → `open` → `closing`. Cada vez que pasa de `opening` a `open` lanza **un** enemigo E centrado en el núcleo (`LC-BAS-06`, `LC-TEN-04`). Mientras sigue abierto no salen más.
+
+| Pieza | Archivo | Qué es |
+| --- | --- | --- |
+| `CBaseCore(base, mode, state, durations, surfaces, wander_scale)` | `src/ecs/components/c_base_core.py` | Va en el núcleo: base propietaria, modo, estado, segundos en el estado, duración y aspecto (ya rotado) de cada estado, y el `wander_scale` del E |
+| `CoreMode`, `CoreState`, `NEXT_CORE_STATE` | `src/ecs/components/c_base_core.py` | `STATIC`/`CYCLING`, los cuatro estados y el orden del ciclo |
+| `system_base_core(world, delta_time, enemies_info, can_launch=True, rate_multiplier=1.0)` | `src/ecs/systems/s_base_core.py` | Avanza el ciclo de cada núcleo `cycling`, cambia su aspecto y lanza un E en cada apertura. Devuelve los E creados |
+| `set_core_surface(world, core, surface)` | `src/ecs/systems/s_base_core.py` | Cambia el aspecto sin mover el centro ni la hitbox, aunque cambie el tamaño |
+| `CLeavingBase(base)` | `src/ecs/components/c_leaving_base.py` | Marca al E que acaba de salir del núcleo para que no rebote contra su propia base mientras la toca |
+| `parse_core_mode`, `core_durations`, `core_looks` | `src/create/prefab_base.py` | Leen y validan el modo del nivel y la sección `core` de `base.json` |
+
+### Configuración
+
+En el **JSON del nivel**, el modo:
+
+```json
+"core": { "mode": "cycling" }
+```
+
+Sin el bloque `core`, o sin `mode`, el nivel usa `static`. Así los niveles anteriores a #27 no cambian.
+
+En **`assets/cfg/base.json` > `core`**, el aspecto y los tiempos. Se conservan `size`, `color` (o `image`), `hitbox` y `offset`, y se agregan:
+
+| Clave | Valor actual | Qué es |
+| --- | --- | --- |
+| `durations.closed` | 3,0 s | Tiempo cerrado |
+| `durations.opening` | 0,6 s | Tiempo abriéndose |
+| `durations.open` | 1,0 s | Tiempo abierto |
+| `durations.closing` | 0,6 s | Tiempo cerrándose |
+| `states.closed` | 6×6, morado oscuro | Aspecto cerrado |
+| `states.opening` | 9×9, amarillo | Aspecto abriéndose |
+| `states.open` | 12×12 (el de `core`), rosa | Aspecto abierto. Es el que muestra siempre el modo `static` |
+| `states.closing` | 9×9, naranja | Aspecto cerrándose |
+
+Cada estado lleva `image` o `color`; `size`, `hitbox` y lo que falte se toman de `core`. Sin `states`, los cuatro estados usan el aspecto de `core`. Las duraciones solo se usan en `cycling` y tienen que ser mayores que 0.
+
+El esquema completo y el modo de cada ronda están en [`docs/formato-niveles.md`](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/blob/main/docs/formato-niveles.md).
+
+### Modo de cada ronda
+
+| Rondas | `core.mode` |
+| --- | --- |
+| 1 a 3 | `static` |
+| 4 a 10 | `cycling` |
+
+Así la dificultad sube con la ronda (`LC-BAS-06.1`). Para cambiar el reparto basta con editar `core.mode` en cada `level_XX.json`.
+
+### Niveles de prueba
+
+`assets/cfg/levels/level_test.json` (`static`) y `assets/cfg/levels/level_test_cycling.json` (`cycling`) tienen una base horizontal y otra vertical cada uno. No están en `levels.json`, así que el juego no los carga solo. Para jugarlos:
+
+1. En `assets/cfg/levels.json`, poner las rutas de los dos niveles de prueba al principio de `levels`:
+
+   ```json
+   "levels": [
+     "assets/cfg/levels/level_test.json",
+     "assets/cfg/levels/level_test_cycling.json",
+     "assets/cfg/levels/level_01.json",
+     ...
+   ]
+   ```
+
+2. Correr el juego y aceptar JUGAR con la RONDA 1 (`static`). La ronda que se carga es `PlayScene.level_index`, que sale del selector de ronda del título. Para el `cycling`, elegir la RONDA 2 en el título, o en la partida usar la trampa `N` para saltar de ronda.
+3. No subir ese cambio de `levels.json`.
+
+Sin tocar nada, también se ven los dos modos en el juego normal: RONDA 1 a 3 para `static` y RONDA 4 a 10 para `cycling`.
+
+### Decisiones de diseño
+
+- **El modo es del nivel y no de cada base**, como pide el issue: todas las bases de un nivel se comportan igual. `create_base` conserva `static` por defecto para que sus llamadas anteriores no cambien.
+- **El ciclo usa `delta_time` y conserva el tiempo sobrante.** El sobrante pasa al estado siguiente dentro de un `while`, así un `delta_time` largo atraviesa varios estados y lanza un E por cada apertura que atraviese, sin perder ni duplicar lanzamientos.
+- **El E nace centrado en el núcleo.** `create_enemy` recibe la esquina superior izquierda, así que se le resta la mitad del tamaño del E de `enemies.json`. Usa `create_enemy(..., EnemyType.E, wander_scale=...)` sin duplicar su máquina de estados, con el `spawner.wander_scale` del nivel (1,0 si falta).
+- **Orden en `PlayScene.do_update`:** `system_alert` → `system_enemy_spawner` → `system_base_core` → `system_enemy_state`. El E recién lanzado procesa `AIM` en el mismo paso: con una dirección válida hacia el jugador (con wraparound) pasa a `STRAIGHT` y mantiene el rumbo; con dirección cero se queda en `AIM`.
+- **El núcleo no depende del spawner.** Lanza aunque no haya spawner, esté inactivo o se haya llegado a `max_alive`, y con el jugador lejos. Los E del núcleo sí tienen `CEnemy` y cuentan para el `max_alive` del spawner, sin cambiar sus reglas.
+- **Lo que sí lo afecta es la alerta** ([#29](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/29), que llegó después): en VERDE el ciclo sigue pero no lanza (ni guarda el lanzamiento para después) y en ROJA el ciclo avanza más rápido. Por eso `system_base_core` recibe `can_launch` y `rate_multiplier`.
+- **Cambiar de aspecto no mueve el centro.** `set_core_surface` desplaza `CTransform.pos` y `CHitBox.offset` la mitad de lo que cambia el tamaño. Las superficies de cada estado se rotan al crear la base, igual que el resto de piezas, así funciona en bases horizontales y verticales.
+- **Un núcleo sin base no hace nada.** Si la base no existe o su `CBase.core` ya no apunta al núcleo, el sistema lo salta. Al destruir la base, `destroy_base` (#21) borra el núcleo; no hizo falta cambiar `s_base_destruction.py`.
+- **`CLeavingBase` evita un rebote falso.** El E nace dentro del cuerpo de su base y `system_enemy_bounce` (#22) lo sacaba en el primer paso empujándolo a un borde, a veces invirtiéndole el rumbo. Con la marca no rebota contra su propia base mientras la toca; al dejar de tocarla se le quita y rebota como cualquier enemigo.
+- **Los errores se detectan al cargar el nivel**, con un mensaje que nombra el archivo y el campo: un `core.mode` desconocido, una duración que falte o no sea mayor que 0, o un estado sin `image`/`color` o sin tamaño.
+- **Mientras no haya sprites, cada estado es un rectángulo de color.** Con `image` en `states` se usa el sprite sin cambiar código.
+
+Pruebas en `tests/test_base_core.py` (29).
 
 ## Configuración: `assets/cfg/enemies.json`
 
@@ -276,6 +362,7 @@ Valores actuales:
 - `tests/test_steering.py`: funciones puras, límites de `max_speed` y `max_force`, giro progresivo, wraparound, wander con semilla y giro con rapidez constante.
 - `tests/test_enemy_spawner.py`: elección de tipo por peso, posición fuera de la vista (también cerca de los bordes del mundo), retraso inicial, intervalo, tope de vivos, `active`, `rate_multiplier`, `wander_scale`, errores de configuración y que el nivel de prueba haga aparecer enemigos.
 - `tests/test_base.py`: creación desde el JSON del nivel, seis torretas y núcleo, rotación de la base vertical, que no se mueven y errores de configuración.
+- `tests/test_base_core.py`: modo ausente y `static`, ciclo y límites entre estados, pasos que atraviesan varias transiciones, un E por apertura (centro y tipo), `AIM` → `STRAIGHT` con dirección cero y wraparound, sin spawner, inactivo y con el cupo lleno, aspecto y centro en las dos orientaciones, núcleo sin base válida, errores de configuración, integración en `PlayScene` y el modo de las 10 rondas.
 - `tests/test_turret.py`: apertura y cierre por distancia (también cruzando el borde), intervalos distintos, balas hacia el jugador y enemigos que mueren con ellas.
 - `tests/test_enemy_state.py`: transiciones de cada tipo, pesos al cambiar de estado, borrado por distancia y por tiempo (también cruzando el borde), huida, `wander_scale` sin modificar la configuración cargada, y que las velocidades superen la del jugador.
 
