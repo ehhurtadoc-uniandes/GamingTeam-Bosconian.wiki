@@ -162,7 +162,37 @@ La escena de juego arranca en el estado `PlayState.STARTING` (`LC-ESC-04.2`). Du
 
 ## Sonidos
 
-Los sonidos van en `assets/snd/` en formato `.ogg` (el que funciona en web) y se reproducen con `ServiceLocator.sounds_service.play(ruta)`, con la ruta tomada del JSON. Si no hay dispositivo de audio (navegador antes del primer clic, pruebas), `play` no hace nada en vez de fallar.
+Los efectos van en `assets/snd/` y la música en `assets/music/`, en formato `.ogg` (el que funciona en web). Todos son originales: los genera `tools/generate_audio.py`, que sintetiza ondas de 8 bits y las convierte con ffmpeg. Para cambiar un sonido se edita ese script y se vuelve a correr.
+
+**`sounds.json`** da un nombre a cada efecto y a cada pista. El código usa nombres, nunca rutas:
+
+```python
+ServiceLocator.sounds_service.play_effect("PLAYER_FIRE")
+ServiceLocator.sounds_service.play_music("TITLE")
+```
+
+| Evento | Efecto | Dónde se llama |
+| --- | --- | --- |
+| Disparo del jugador | `PLAYER_FIRE` | `system_player_fire` |
+| Explosión de enemigo, torreta, roca... | `EXPLOSION` | `create_explosion_for` (sistema único de explosiones, #16) |
+| Explosión de la nave | `PLAYER_EXPLOSION` | `create_explosion_for` |
+| Base destruida | `BASE_DESTROYED` | `destroy_base` |
+| Vida extra | `EXTRA_LIFE` | `GameStateService.add_score` (una vez aunque se crucen varios umbrales) |
+| Ronda superada | `LEVEL_CLEAR` | `PlayScene`, al pasar a `CLEARED` |
+| Pausar y reanudar | `PAUSE` | `PlayScene.toggle_pause` |
+| Menús | `MENU_MOVE`, `MENU_ACCEPT` | `move_menu_selection` (`s_menu.py`) y el `accept` de cada escena |
+| Cambio de alerta | `ALERT_GREEN`, `ALERT_YELLOW`, `ALERT_RED` | Pendiente: el sistema de alertas debe llamarlos en cada cambio (`LC-ALE-05`) |
+
+**Música**: una pista a la vez, en bucle, con `pygame.mixer.music` (streaming, no ocupa memoria como un efecto).
+
+- Cada menú trae su pista en su JSON (`"music"`) y `MenuScene` la pone al crearse. Título, instrucciones y créditos comparten `TITLE`; victoria y derrota tienen la suya.
+- Cada ronda usa `level_music(ronda)`: se turnan las pistas de `level_music`, así la música cambia de una ronda a la siguiente.
+- `play_music` con la pista que ya suena no la reinicia (pasar del título a instrucciones no corta la música).
+- En pausa la música se detiene (`pause_music`) y sigue donde iba al reanudar.
+
+**Sin audio**: si no hay dispositivo (navegador antes del primer clic, pruebas), nada suena y nada falla; `current_music` se sigue actualizando. Si nadie llamó a `load` (pruebas sin `GameEngine`), el servicio lee `sounds.json` la primera vez. Un nombre que no existe sí falla (`KeyError`), y `tests/test_audio.py` revisa que cada `play_effect` del código esté en `sounds.json`.
+
+**Agregar un sonido**: generarlo en `tools/generate_audio.py`, ponerle nombre en `sounds.json` y llamar `play_effect("NOMBRE")` donde ocurre el evento.
 
 ## Pausa
 
@@ -206,7 +236,7 @@ Si la trampa debe seguir activa entre niveles, usar `cheats_service.toggle(nombr
 | Servicio | Uso |
 | --- | --- |
 | `ServiceLocator.images_service` | `get(path)`. Requiere que la ventana ya exista |
-| `ServiceLocator.sounds_service` | `get(path)` y `play(path)`. En web los sonidos deben ser `.ogg` |
+| `ServiceLocator.sounds_service` | `play_effect(nombre)`, `play_music(nombre)`, `pause_music`, `resume_music`, `level_music(ronda)`; también `play(path)`. En web los sonidos deben ser `.ogg` |
 | `ServiceLocator.fonts_service` | `get(path, size)`. La caché es por ruta y tamaño |
 | `ServiceLocator.configs_service` | `get(path)`. Devuelve el contenido del JSON |
 | `ServiceLocator.texts_service` | `get(font, text, color)`. Textos ya renderizados que se repiten, como las etiquetas de depuración. Los textos de interfaz que cambian usan `CText` |
@@ -247,6 +277,7 @@ Todos los que piden un archivo reciben el mismo `dict`, así que la configuraci�
 | `instructions.json`, `credits.json` | Título, líneas de texto y ayuda de cada pantalla de texto |
 | `defeat.json` | Derrota: `continue_time` (5 s), `input_delay` (0.5 s sin aceptar al entrar), título, texto de la cuenta (`{seconds}`), opciones SI/NO con su `action` y ayuda |
 | `victory.json` | Victoria: `accept_delay` (1 s sin aceptar al entrar), título, subtítulo, líneas de datos (`{score}`, `{lives_lost}`, `{continues_used}`) y ayuda |
+| `sounds.json` | Efectos y pistas por nombre, `level_music` (pistas que se turnan por ronda), volúmenes y mixer (`buffer` de 512 para que el disparo no suene atrasado, 16 canales). Los menús indican su pista con `"music"` en su propio JSON |
 
 ## Reglas
 
