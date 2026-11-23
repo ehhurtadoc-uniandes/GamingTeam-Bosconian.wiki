@@ -151,7 +151,8 @@ Afinar con el juego original los tiempos de reaparición, la invulnerabilidad y 
 - [#24](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/24) Minimapa con las bases y el jugador, `LC-MIN-01/02` ([PR #82](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/82)): `CMinimap`, `system_minimap` y `minimap.json`.
 - Formato del JSON de nivel en `docs/formato-niveles.md`, con `player_start` y `obstacles`.
 - [PR #105](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/105): rocas indestructibles que se mueven y rebotan en las bases, enemigos que mueren contra los obstáculos ([#23](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/23), `LC-OBS-03/04`); estrellas que brillan de 0 a 255 ([#10](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/10), `LC-EST-02`); paso de ronda al destruir todas las bases ([#26](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/26), `LC-ESC-04.4`); "ROUND N" en el HUD ([#32](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/32), `LC-RON-01`, parcial); y los 10 niveles en `level_01.json` a `level_10.json` ([#39](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/39), `LC-EG-03`). Pruebas en `tests/test_level_clear.py`, `tests/test_obstacles.py` y `tests/test_starfield.py`.
-- Diseño en [[Mundo y niveles|Mundo-y-niveles]].
+-[#39](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/39) Los 10 niveles, LC-EG-03 (PR #105): level_01.json a level_10.json, de 3 a 8 bases, con más obstáculos y enemigos más frecuentes en cada ronda, y el modo del núcleo de cada ronda.
+
 
 ### Edwin Hurtado — Enemigos e IA
 
