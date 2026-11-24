@@ -192,3 +192,11 @@ Afinar con el juego original los tiempos de reaparición, la invulnerabilidad y 
 - **Falta cerrar el ciclo del nivel.** El combate está completo y las balas del jugador ya destruyen las bases ([#21](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/21)), pero todavía no destruyen enemigos, no se pasa de nivel y no hay victoria. Es la prioridad de la semana: [#96](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/96), [#26](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/26), [#36](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/36) y [#37](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/37).
 - **Un issue se cierra cuando su PR está en `main` y su wiki está escrita**, no al abrir el PR. Varios issues se cerraron antes de fusionar y otros quedaron abiertos con el código ya en `main`; la auditoría los dejó al día.
 - **Las revisiones se reparten.** Edwin revisó ocho PRs en un día; los PRs de Edwin los revisan Esteban o Catalina.
+
+## Semana 4 (23 al 29 de noviembre de 2026)
+
+### Valeria Martínez — Jugador y combate
+
+- [#48](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/48) Bono: escena de felicitación por puntaje máximo, `LC-ESC-07` ([PR #114](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/114)): `RecordScene`, `record.json`, `record_broken` y `route_end` en `GameStateService`. Si se supera el HI-SCORE, la derrota y la victoria pasan antes por la escena "NUEVO RECORD". Diseño en [[Estructura y convenciones|Estructura-y-convenciones]].
+- [#53](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/53) Bono: modo atractor, `LC-ESC-03` ([PR #115](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/pull/115)): `DemoScene`, `demo.json`, `CDemoGun`, `system_demo_fire`, `system_demo_hits` y `prefab_demo.py`. Tras 15 s sin actividad en el título entra una demo, luego las instrucciones, y se vuelve al título; cualquier tecla lo interrumpe. Diseño en [[Estructura y convenciones|Estructura-y-convenciones]].
+- Sin pruebas nuevas para estos dos bonos (suite existente: 749 en verde). Se probaron a mano con una corrida sin pantalla.

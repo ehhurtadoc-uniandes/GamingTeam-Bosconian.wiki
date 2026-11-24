@@ -152,6 +152,31 @@ Después de la última ronda, `PlayScene.next_level()` cambia a `victory` (`Vict
 - **Entrada al entrar**: durante `accept_delay` (1 s) se ignoran las teclas. Quien venía disparando con Z al destruir la última base no se la salta sin verla.
 - **Modo trampa**: `N` en la última ronda lleva a la victoria, para revisarla sin jugar las 10 rondas.
 
+## Felicitación por puntaje máximo (bono, LC-ESC-07)
+
+Si durante la partida se supera el HI-SCORE, antes de la derrota o de la victoria se muestra la escena `record` (`RecordScene`, [#48](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/48)). Si no se supera, el flujo no cambia.
+
+- **Cómo se detecta**: `GameStateService.add_score` marca `record_broken` cuando el puntaje pasa del HI-SCORE. `new_game()` lo limpia.
+- **Cómo se desvía**: la derrota y la victoria de `PlayScene` ya no cambian directo de escena. Llaman a `game_state.route_end(destino, "record")`: si hay récord, guarda el destino en `after_record`, limpia la marca y devuelve `record`. Si no hay récord, devuelve el destino.
+- **Pantalla**: "NUEVO RECORD" parpadeando, "FELICITACIONES, SUPERASTE EL HI-SCORE", el puntaje y el nuevo HI-SCORE (`{score}` y `{hi_score}` en `record.json`). Z o Esc continúan hacia `after_record`.
+- **Entrada al entrar**: durante `accept_delay` (1.5 s) se ignoran las teclas, como en la victoria.
+- **Un solo aviso**: la marca se limpia al mostrar la escena. Si se continúa tras una derrota, no se repite, y un récord nuevo exige superar el HI-SCORE ya actualizado.
+- **Archivos**: `src/scenes/record_scene.py`, `assets/cfg/record.json`, `route_end` y `record_broken` en `game_state_service.py`.
+- **Por qué así**: el HI-SCORE ya se actualiza en vivo (`LC-PUN-03`), por eso no se puede comparar al final, y la marca se guarda en el servicio de estado porque cada escena vacía su mundo ECS. Con `route_end` la derrota y la victoria no necesitan saber nada del récord, y la escena es un `MenuScene` configurado por JSON.
+
+## Modo atractor (bono, LC-ESC-03)
+
+Tras un tiempo sin actividad en el título entra una demo, luego las instrucciones, y se vuelve al título ([#53](https://github.com/ehhurtadoc-uniandes/GamingTeam-Bosconian/issues/53)).
+
+- **Ciclo**: título → demo (12 s) → instrucciones (10 s) → título. El tiempo de espera del título es `attract_after` (15 s) en `title.json`, y el de instrucciones es `attract_time` en `instructions.json` (`LC-ESC-03.1` y `LC-ESC-03.2`).
+- **Interrupción**: cualquier tecla, botón o cruceta del mando, o clic en la demo o en las instrucciones vuelve al título (`LC-ESC-03.3`). Ahí el contador de inactividad empieza de cero. `is_user_input` (en `menu_scene.py`) define qué eventos cuentan.
+- **Demo** (`DemoScene`, `demo.json`): una nave dispara hacia arriba y enemigos I, P y E cruzan la pantalla. Cada disparo que alcanza a un enemigo lo destruye con una explosión, usando los sprites y la explosión del juego. Es una animación en ECS, no una partida grabada ni una IA que juega.
+- **Componentes**: `CDemoGun` (intervalo y bala de la nave), `CTagDemoBullet` y `CTagDemoTarget`.
+- **Sistemas**: `system_demo_fire` (dispara cada intervalo) y `system_demo_hits` (cruza balas y objetivos, crea la explosión y borra ambos). Además se reutilizan `system_movement`, `system_animation` y `system_lifetime`.
+- **Prefabs** (`prefab_demo.py`): `create_demo_player`, `create_demo_target` y `create_demo_bullet`. Los sprites se giran hacia donde se mueven con las funciones de `prefab_player_bullet.py`.
+- **Instrucciones**: `TextScene` es la misma de siempre. `game_state.attract` indica que se llegó por el atractor: solo entonces se cierra sola y se interrumpe con cualquier tecla. Abiertas desde el menú, se comportan como antes.
+- **Por qué así**: una demo animada con ECS no necesita grabar ni reproducir la entrada, y todo (contenido, tiempos) se cambia desde JSON. Las escenas se reutilizan, y el estado `attract` en el servicio es lo único que las distingue.
+
 ## Inicio de nivel (BLAST OFF)
 
 La escena de juego arranca en el estado `PlayState.STARTING` (`LC-ESC-04.2`). Durante `duration` segundos se ve "BLAST OFF!", suena su sonido y nada se mueve: no aparecen enemigos, las torretas no disparan y el jugador queda quieto. Las estrellas brillan y el HUD y el minimapa se ven desde el principio. Al terminar, el estado pasa a `PLAYING`.
